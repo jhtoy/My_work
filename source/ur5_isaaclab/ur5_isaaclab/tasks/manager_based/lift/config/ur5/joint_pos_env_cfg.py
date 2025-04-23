@@ -67,14 +67,13 @@ class UR5CubeLiftEnvCfg(LiftEnvCfg):
             },
         )
 
-        self.commands.object_pose.body_name = "gripper_link"
+        self.commands.object_pose.body_name = "gripper_link" 
 
         self.scene.object = RigidObjectCfg(
             prim_path="{ENV_REGEX_NS}/Object",
             debug_vis=False,
             init_state=RigidObjectCfg.InitialStateCfg(
-                pos=[0.5, 0, 0.03]
-                #rot=[0.7071,0,0.7071,0]
+                pos=[0.5, 0, 0.03]   #initial position of the object
             ),
             spawn=UsdFileCfg(
                 usd_path=f"{ISAAC_NUCLEUS_DIR}/Props/Blocks/DexCube/dex_cube_instanceable.usd",

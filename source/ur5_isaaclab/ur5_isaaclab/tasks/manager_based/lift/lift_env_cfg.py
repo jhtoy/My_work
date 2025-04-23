@@ -97,20 +97,25 @@ class EventCfg:
 
 @configclass
 class RewardsCfg:
-    reaching_object = RewTerm(func=mdp.object_ee_distance, params={"std": 0.1}, weight=5.0)
-    lifting_object = RewTerm(func=mdp.object_is_lifted, params={"minimal_height": 0.04}, weight=15.0)
-    object_goal_tracking = RewTerm(
+    reaching_object = RewTerm(func=mdp.object_ee_distance, params={"std": 0.1}, weight=5.0) # reward based on the distance between the end effector and the object, the std adjust the sensitivity of the reward
+    
+    #lifting_object = RewTerm(func=mdp.object_is_lifted, params={"minimal_height": 0.15}, weight=0.0) # reward based on the height of the object, the minimal height is the threshold to consider the object as lifted
+
+    object_goal_tracking = RewTerm( # reward based on the distance between the object and the goal, the std adjust the sensitivity of the reward
         func=mdp.object_goal_distance,
-        params={"std": 0.3, "minimal_height": 0.04, "command_name": "object_pose"},
+        params={"std": 0.3, "minimal_height": 0.1, "command_name": "object_pose"},
         weight=16.0,
     )
-    object_goal_tracking_fine_grained = RewTerm(
+    object_goal_tracking_fine_grained = RewTerm( # reward based on the distance between the object and the goal, the std adjust the sensitivity of the reward
         func=mdp.object_goal_distance,
-        params={"std": 0.3, "minimal_height": 0.04, "command_name": "object_pose"},
+        params={"std": 0.3, "minimal_height": 0.1, "command_name": "object_pose"},
         weight=5.0,
     )
-    action_rate = RewTerm(func=mdp.action_rate_l2, weight=-1e-4)
-    joint_vel = RewTerm(func=mdp.joint_vel_l2, weight=-1e-4, params={"asset_cfg": SceneEntityCfg("robot")})
+    
+    action_rate = RewTerm(func=mdp.action_rate_l2, weight=-1e-5)
+    
+    
+    joint_vel = RewTerm(func=mdp.joint_vel_l2, weight=-1e-5, params={"asset_cfg": SceneEntityCfg("robot")})
 
 
 @configclass
@@ -126,11 +131,11 @@ class TerminationsCfg:
 class CurriculumCfg:
     action_rate = CurrTerm(
         func=mdp.modify_reward_weight,
-        params={"term_name": "action_rate", "weight": -1e-1, "num_steps": 10000},
+        params={"term_name": "action_rate", "weight": 0.0, "num_steps": 10000}, #-1e-1
     )
     joint_vel = CurrTerm(
         func=mdp.modify_reward_weight,
-        params={"term_name": "joint_vel", "weight": -1e-1, "num_steps": 10000},
+        params={"term_name": "joint_vel", "weight": 0.0, "num_steps": 10000}, #-1e-1
     )
 
 

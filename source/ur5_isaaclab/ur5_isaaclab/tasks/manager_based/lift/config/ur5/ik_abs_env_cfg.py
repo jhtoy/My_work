@@ -81,7 +81,7 @@ class UR5TeddyBearLiftEnvCfg(UR5CubeLiftEnvCfg):
             func=mdp.reset_nodal_state_uniform,
             mode="reset",
             params={
-                "position_range": {"x": (-0.1, 0.1), "y": (-0.25, 0.25), "z": (0.0, 0.0)},
+                "position_range": {"x": (-0.1, 0.1), "y": (-0.25, 0.25), "z": (0.0, 0.0)},  # position range for the object initial position
                 "velocity_range": {},
                 "asset_cfg": SceneEntityCfg("object"),
             },
