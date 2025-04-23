@@ -7,8 +7,9 @@ import math
 import os
 from isaaclab.utils import configclass
 
-import isaaclab_UR5.tasks.manager_based.manipulation.reach.mdp as mdp
-from isaaclab_UR5.tasks.manager_based.manipulation.reach.reach_env_cfg_ur5 import ReachEnvCfg
+import isaaclab_tasks.manager_based.manipulation.reach.mdp as mdp
+from isaaclab_tasks.manager_based.manipulation.reach.reach_env_cfg_ur5 import ReachEnvCfg
+
 
 from ur5_isaaclab.robots.ur5_cfg import UR5_CFG
 

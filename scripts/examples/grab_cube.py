@@ -21,12 +21,12 @@ from ur5_isaaclab.robots.ur5_cfg import UR5_CFG
 from scene import scene_config
 from controller import control_gripper
 
-# --- Función modificada de control_gripper ---
+# control gripper function
 def control_gripper(ur5, open=True):
     left_joint_name = "robotiq_85_left_knuckle_joint"
     right_joint_name = "robotiq_85_right_knuckle_joint"
 
-    # Obtener índices desde la lista de nombres
+    # take the joint names from the robot
     left_index = ur5.data.joint_names.index(left_joint_name)
     right_index = ur5.data.joint_names.index(right_joint_name)
 
@@ -34,15 +34,15 @@ def control_gripper(ur5, open=True):
         target_left = 0.0
         target_right = 0.0
     else:
-        # Se usan valores positivos para ambos dedos
         target_left = math.radians(41.0)
         target_right = math.radians(41.0)
 
-    # Crear tensor con los valores y los índices
+
+    # create a tensor with the values and the positions of the joints
+    # the tensor is of shape (1, 2) because we have two joints
     gripper_target = torch.tensor([[target_left, target_right]], dtype=torch.float32, device=ur5.device)
     joint_ids = torch.tensor([left_index, right_index], device=ur5.device)
 
-    # Depuración: imprimir valores establecidos
     print(f"Setting gripper targets -> Left: {target_left:.4f} rad, Right: {target_right:.4f} rad")
 
     ur5.set_joint_position_target(gripper_target, joint_ids=joint_ids)
@@ -52,10 +52,10 @@ def run_simulator(sim, scene):
     diff_ik_cfg = DifferentialIKControllerCfg(command_type="pose", use_relative_mode=False, ik_method="dls")
     diff_ik_controller = DifferentialIKController(diff_ik_cfg, num_envs=scene.num_envs, device=sim.device)
     
-    phase = "approach"  # Puede ser "approach" o "move"
+    phase = "approach" 
     gripper_closed = False
-    wait_delay_before_closing = 3.0  # Tiempo (en segundos) antes de cerrar la garra
-    wait_delay_after_closing = 10.0   # Tiempo de espera después de cerrar la garra
+    wait_delay_before_closing = 3.0  
+    wait_delay_after_closing = 10.0   
     approach_time = None
     post_grasp_target = torch.tensor([[0.0, 0.5, 0.5]], device=sim.device).repeat(scene.num_envs, 1)
     

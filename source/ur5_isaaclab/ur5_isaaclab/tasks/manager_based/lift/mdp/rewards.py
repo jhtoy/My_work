@@ -31,9 +31,6 @@ def object_ee_distance(
 ) -> torch.Tensor:
     """
     Reward the agent for reaching the object using tanh-kernel.
-    
-    Se imprimen la posición y orientación del efector final, la posición y orientación del objeto,
-    y se calcula un error angular entre las orientaciones (si se dispone de estos datos).
     """
     object: RigidObject = env.scene[object_cfg.name]
     ee_frame: FrameTransformer = env.scene[ee_frame_cfg.name]
