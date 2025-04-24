@@ -26,6 +26,7 @@ This repository contains the implementation of the UR5 robot with the gripper ro
     git clone https://github.com/inaki1111/UR5_IsaacLab.git
     ```
 
+
 2. **Access the repository:**
     ```bash
     cd UR5_IsaacLab
@@ -36,26 +37,24 @@ This repository contains the implementation of the UR5 robot with the gripper ro
     conda activate isaacsim
     ```
 
-4. **Run the code:**
+4. **install de python package**
+
     ```bash
-    python scripts/examples/main.py --enable_cameras
+    cd source/ur5_isaaclab/ur5_isaaclab
+    ```
+    ```bash
+    pip install pip install -e .
     ```
 
-5. **Run the controller:**
-    Test of the Differential IK Controller given by the example in isaac lab with the UR5
-    ```bash
-    python scripts/examples/diff_ik.py --enable_cameras
-    ```
+## Examples
 
-6. **Watch the robot camera**
-    ![UR5 Isaac Lab](images/1.png)
-    ![UR5 Isaac Lab](images/2.png)
+This respository includes some examples on how to manipulate the robot inside of the simulation, as well as example of how to add different sensors and objetcs. 
+[Examples](scripts/examples/)
 
-7. **To run the cube**
-    ```bash
-    python scripts/examples/grab_cube.py
 
-    ```
+# Reinforcement learning enviroments
+
+This respository contains two working enviroment for the UR5 robot. 
 
 8. **To train the reinforcement learning lift cube enviroment**
     ```bash

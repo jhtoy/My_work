@@ -29,8 +29,8 @@ class ObjectTableSceneCfg(InteractiveSceneCfg):
 
     table = AssetBaseCfg(
         prim_path="{ENV_REGEX_NS}/Table",
-        spawn=UsdFileCfg(
-            usd_path=os.path.join(package_root, "assets", "table.usd")
+        init_state=AssetBaseCfg.InitialStateCfg(pos=[0.5, 0, -0.63]),
+        spawn=UsdFileCfg(usd_path=os.path.join(package_root, "assets", "table.usd"),
         )
     )
     plane = AssetBaseCfg(
@@ -128,11 +128,11 @@ class RewardsCfg:
     )
 
     # action penalty
-    action_rate = RewTerm(func=mdp.action_rate_l2, weight=0.0)
+    action_rate = RewTerm(func=mdp.action_rate_l2, weight=-1e-5)
 
     joint_vel = RewTerm(
         func=mdp.joint_vel_l2,
-        weight=0.0,
+        weight=-1e-5,
         params={"asset_cfg": SceneEntityCfg("robot")},
     )
 
@@ -153,11 +153,11 @@ class CurriculumCfg:
     """Curriculum terms for the MDP."""
 
     action_rate = CurrTerm(
-        func=mdp.modify_reward_weight, params={"term_name": "action_rate", "weight": 0.0, "num_steps": 10000}
+        func=mdp.modify_reward_weight, params={"term_name": "action_rate", "weight": -1e-1, "num_steps": 10000}
     )
 
     joint_vel = CurrTerm(
-        func=mdp.modify_reward_weight, params={"term_name": "joint_vel", "weight": 0.0, "num_steps": 10000}
+        func=mdp.modify_reward_weight, params={"term_name": "joint_vel", "weight": -1e-1, "num_steps": 10000}
     )
 
 
