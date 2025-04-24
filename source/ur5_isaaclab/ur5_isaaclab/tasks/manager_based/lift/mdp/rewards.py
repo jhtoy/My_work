@@ -1,6 +1,10 @@
+# Copyright (c) 2022-2025, The Isaac Lab Project Developers.
+# All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
 from __future__ import annotations
 
-import math
 import torch
 from typing import TYPE_CHECKING
 
@@ -13,15 +17,13 @@ if TYPE_CHECKING:
     from isaaclab.envs import ManagerBasedRLEnv
 
 
-"""def object_is_lifted(
-    env: ManagerBasedRLEnv,
-    minimal_height: float,
-    object_cfg: SceneEntityCfg = SceneEntityCfg("object")
+def object_is_lifted(
+    env: ManagerBasedRLEnv, minimal_height: float, object_cfg: SceneEntityCfg = SceneEntityCfg("object")
 ) -> torch.Tensor:
-
+    """Reward the agent for lifting the object above the minimal height."""
     object: RigidObject = env.scene[object_cfg.name]
     return torch.where(object.data.root_pos_w[:, 2] > minimal_height, 1.0, 0.0)
-"""
+
 
 def object_ee_distance(
     env: ManagerBasedRLEnv,
@@ -29,40 +31,18 @@ def object_ee_distance(
     object_cfg: SceneEntityCfg = SceneEntityCfg("object"),
     ee_frame_cfg: SceneEntityCfg = SceneEntityCfg("ee_frame"),
 ) -> torch.Tensor:
-    """
-    Reward the agent for reaching the object using tanh-kernel.
-    """
+    """Reward the agent for reaching the object using tanh-kernel."""
+    # extract the used quantities (to enable type-hinting)
     object: RigidObject = env.scene[object_cfg.name]
     ee_frame: FrameTransformer = env.scene[ee_frame_cfg.name]
-    
+    # Target object position: (num_envs, 3)
     cube_pos_w = object.data.root_pos_w
-    
+    # End-effector position: (num_envs, 3)
     ee_w = ee_frame.data.target_pos_w[..., 0, :]
+    # Distance of the end-effector to the object: (num_envs,)
+    object_ee_distance = torch.norm(cube_pos_w - ee_w, dim=1)
 
-    if hasattr(ee_frame.data, "target_quat_w"):
-        ee_orient = ee_frame.data.target_quat_w[..., 0, :]
-
-    else:
-        ee_orient = None
-    
-
-    if hasattr(object.data, "root_state_w"):
-        cube_orient = object.data.root_state_w[:, 3:7]
-
-    else:
-        cube_orient = None
-    
-    pos_error = torch.norm(cube_pos_w - ee_w, dim=1)
-
-    if ee_orient is not None and cube_orient is not None:
-        dot_product = torch.abs(torch.sum(ee_orient * cube_orient, dim=1))
-        dot_product = torch.clamp(dot_product, max=1.0)
-        orient_error = 2 * torch.acos(dot_product)
-
-    else:
-        orient_error = None
-    
-    return 1 - torch.tanh(pos_error / std)
+    return 1 - torch.tanh(object_ee_distance / std)
 
 
 def object_goal_distance(
@@ -74,58 +54,14 @@ def object_goal_distance(
     object_cfg: SceneEntityCfg = SceneEntityCfg("object"),
 ) -> torch.Tensor:
     """Reward the agent for tracking the goal pose using tanh-kernel."""
+    # extract the used quantities (to enable type-hinting)
     robot: RigidObject = env.scene[robot_cfg.name]
     object: RigidObject = env.scene[object_cfg.name]
     command = env.command_manager.get_command(command_name)
+    # compute the desired position in the world frame
     des_pos_b = command[:, :3]
-    des_pos_w, _ = combine_frame_transforms(
-        robot.data.root_state_w[:, :3],
-        robot.data.root_state_w[:, 3:7],
-        des_pos_b
-    )
+    des_pos_w, _ = combine_frame_transforms(robot.data.root_state_w[:, :3], robot.data.root_state_w[:, 3:7], des_pos_b)
+    # distance of the end-effector to the object: (num_envs,)
     distance = torch.norm(des_pos_w - object.data.root_pos_w[:, :3], dim=1)
+    # rewarded if the object is lifted above the threshold
     return (object.data.root_pos_w[:, 2] > minimal_height) * (1 - torch.tanh(distance / std))
-
-
-"""def gripper_close_reward(
-    env,
-    gripper_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
-    threshold: float = 0.5,
-    near_thresh: float = 0.6  
-) -> torch.Tensor:
-    import math
-
-    robot = env.scene[gripper_cfg.name]
-    
-    left_joint_name = "robotiq_85_left_knuckle_joint"
-    right_joint_name = "robotiq_85_right_knuckle_joint"
-    left_index = robot.data.joint_names.index(left_joint_name)
-    right_index = robot.data.joint_names.index(right_joint_name)
-    
-    left_value = robot.data.joint_pos[:, left_index]
-    right_value = robot.data.joint_pos[:, right_index]
-    
-    gripper_state = torch.stack([left_value, right_value], dim=1)
-    
-    target_close = torch.tensor([math.radians(41.0), math.radians(41.0)], device=gripper_state.device)
-    
-    error = torch.norm(gripper_state - target_close, dim=1)
-    
-    ee_frame = env.scene["ee_frame"]  
-    ee_pos = ee_frame.data.target_pos_w[..., 0, :]  # [num_envs, 3]
-    
-    object_state = env.scene["object"]
-    cube_pos = object_state.data.root_pos_w  # [num_envs, 3]
-    
-    ee_obj_distance = torch.norm(ee_pos - cube_pos, dim=1)
-    
-    near_object = ee_obj_distance < near_thresh  
-    
-
-    gripper_reward = 1 - torch.tanh(error / threshold)
-    reward = torch.where(near_object, gripper_reward, torch.zeros_like(gripper_reward))
-    
-
-    
-    return reward
-"""

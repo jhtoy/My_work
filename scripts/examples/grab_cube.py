@@ -37,7 +37,6 @@ def control_gripper(ur5, open=True):
         target_left = math.radians(41.0)
         target_right = math.radians(41.0)
 
-
     # create a tensor with the values and the positions of the joints
     # the tensor is of shape (1, 2) because we have two joints
     gripper_target = torch.tensor([[target_left, target_right]], dtype=torch.float32, device=ur5.device)
@@ -71,6 +70,12 @@ def run_simulator(sim, scene):
     ee_jacobi_idx = robot_entity_cfg.body_ids[0] - 1
 
     ur5 = scene["ur5"]
+    # compute gripper joint indices for printing velocities & torques
+    left_joint_name  = "robotiq_85_left_knuckle_joint"
+    right_joint_name = "robotiq_85_right_knuckle_joint"
+    left_idx  = ur5.data.joint_names.index(left_joint_name)
+    right_idx = ur5.data.joint_names.index(right_joint_name)
+
     joint_pos = ur5.data.default_joint_pos.clone()
     joint_vel = ur5.data.default_joint_vel.clone()
     ur5.write_joint_state_to_sim(joint_pos, joint_vel)
@@ -144,6 +149,14 @@ def run_simulator(sim, scene):
         sim.step()
         scene.update(sim_dt)
         ur5.update(sim_dt)
+
+        # Imprimir velocidad y torque de los joints del gripper
+        gripper_veles   = ur5.data.joint_vel[:, [left_idx, right_idx]]
+        gripper_torques = ur5.data.applied_torque[:, [left_idx, right_idx]]
+        vel0    = gripper_veles[0].cpu().numpy()
+        torque0 = gripper_torques[0].cpu().numpy()
+        print(f"Gripper joint velocities:  {vel0[0]:.4f}, {vel0[1]:.4f} rad/s")
+        print(f"Gripper joint torques:     {torque0[0]:.4f}, {torque0[1]:.4f} N·m")
 
 def main():
     sim_cfg = sim_utils.SimulationCfg(device=args_cli.device)

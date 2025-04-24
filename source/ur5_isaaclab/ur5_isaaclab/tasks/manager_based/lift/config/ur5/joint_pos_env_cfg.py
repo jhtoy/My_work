@@ -73,11 +73,11 @@ class UR5CubeLiftEnvCfg(LiftEnvCfg):
             prim_path="{ENV_REGEX_NS}/Object",
             debug_vis=False,
             init_state=RigidObjectCfg.InitialStateCfg(
-                pos=[0.5, 0, 0.03]   #initial position of the object
+                pos=[0.5, 0, 0.02]   #initial position of the object
             ),
             spawn=UsdFileCfg(
                 usd_path=f"{ISAAC_NUCLEUS_DIR}/Props/Blocks/DexCube/dex_cube_instanceable.usd",
-                scale=(0.8, 0.8, 0.8),
+                scale=(0.6, 0.6, 0.6),
                 rigid_props=RigidBodyPropertiesCfg(
                     solver_position_iteration_count=16,
                     solver_velocity_iteration_count=1,
@@ -94,7 +94,7 @@ class UR5CubeLiftEnvCfg(LiftEnvCfg):
         marker_cfg.prim_path = "/Visuals/FrameTransformer"
         self.scene.ee_frame = FrameTransformerCfg(
             prim_path="{ENV_REGEX_NS}/Robot/world",
-            debug_vis=True,
+            debug_vis=False,
             visualizer_cfg=marker_cfg,
             target_frames=[
                 FrameTransformerCfg.FrameCfg(
@@ -110,7 +110,7 @@ class UR5CubeLiftEnvCfg(LiftEnvCfg):
         object_marker_cfg.prim_path = "/Visuals/ObjectMarker"
         self.scene.object_frame = FrameTransformerCfg(
             prim_path="{ENV_REGEX_NS}/Object",  
-            debug_vis=True,
+            debug_vis=False,
             visualizer_cfg=object_marker_cfg,
             target_frames=[
                 FrameTransformerCfg.FrameCfg(
@@ -126,7 +126,7 @@ class UR5CubeLiftEnvCfg(LiftEnvCfg):
         world_marker_cfg.prim_path = "/Visuals/WorldMarker"
         self.scene.world_frame = FrameTransformerCfg(
             prim_path="{ENV_REGEX_NS}/Robot/world",
-            debug_vis=True,
+            debug_vis=False,
             visualizer_cfg=world_marker_cfg,
             target_frames=[
                 FrameTransformerCfg.FrameCfg(
