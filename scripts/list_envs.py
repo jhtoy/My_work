@@ -5,60 +5,40 @@
 
 """
 Script to print all the available environments in Isaac Lab.
-
-The script iterates over all registered environments and stores the details in a table.
-It prints the name of the environment, the entry point and the config file.
-
-All the environments are registered in the `ur5_isaaclab` extension. They start
-with `Isaac` in their name.
 """
 
-"""Launch Isaac Sim Simulator first."""
-
 from isaaclab.app import AppLauncher
-
-# launch omniverse app
-app_launcher = AppLauncher(headless=True)
-simulation_app = app_launcher.app
-
-
-"""Rest everything follows."""
-
 import gymnasium as gym
 from prettytable import PrettyTable
 
-import ur5_isaaclab.tasks  # noqa: F401
+# launch Omniverse headless
+app_launcher = AppLauncher(headless=True)
+simulation_app = app_launcher.app
+
+# ensure custom envs get registered
+import ur5_isaaclab.tasks.manager_based.lift  # runs __init__.py and registers environments
 
 
 def main():
-    """Print all environments registered in `ur5_isaaclab` extension."""
-    # print all the available environments
+    """Print all environments starting with 'Isaac-'."""
     table = PrettyTable(["S. No.", "Task Name", "Entry Point", "Config"])
     table.title = "Available Environments in Isaac Lab"
-    # set alignment of table columns
     table.align["Task Name"] = "l"
     table.align["Entry Point"] = "l"
     table.align["Config"] = "l"
 
-    # count of environments
     index = 0
-    # acquire all Isaac environments names
-    for task_spec in gym.registry.values():
-        if "Template-" in task_spec.id:
-            # add details to table
-            table.add_row([index + 1, task_spec.id, task_spec.entry_point, task_spec.kwargs["env_cfg_entry_point"]])
-            # increment count
+    for spec in gym.registry.values():
+        if spec.id.startswith("Isaac-"):
             index += 1
+            cfg = spec.kwargs.get("env_cfg_entry_point", "")
+            table.add_row([index, spec.id, spec.entry_point, cfg])
 
     print(table)
 
 
 if __name__ == "__main__":
     try:
-        # run the main function
         main()
-    except Exception as e:
-        raise e
     finally:
-        # close the app
         simulation_app.close()

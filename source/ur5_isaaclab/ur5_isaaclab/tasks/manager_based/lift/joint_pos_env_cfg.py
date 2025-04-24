@@ -28,7 +28,8 @@ from isaaclab.utils.assets import ISAAC_NUCLEUS_DIR
 from isaaclab.markers.config import FRAME_MARKER_CFG  # isort: skip
 from ur5_isaaclab.robots.ur5_cfg import UR5_CFG
 from isaaclab_tasks.manager_based.manipulation.lift import mdp
-from isaaclab_tasks.manager_based.manipulation.lift.lift_env_cfg import LiftEnvCfg
+from ur5_isaaclab.tasks.manager_based.lift.lift_env_cfg import LiftEnvCfg
+
 
 
 @configclass
