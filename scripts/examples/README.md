@@ -1,9 +1,9 @@
-4. **Run the code:**
-    ```bash
-    python /main.py --enable_cameras
-    ```
+# Examples 
 
-5. **Run the controller:**
+
+
+## Test Differential controller
+
     Test of the Differential IK Controller given by the example in isaac lab with the UR5
     ```bash
     python diff_ik.py --enable_cameras
