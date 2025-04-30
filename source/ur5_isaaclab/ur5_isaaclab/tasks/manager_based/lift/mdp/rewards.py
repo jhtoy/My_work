@@ -39,10 +39,17 @@ def object_ee_distance(
     cube_pos_w = object.data.root_pos_w
     # End-effector position: (num_envs, 3)
     ee_w = ee_frame.data.target_pos_w[..., 0, :]
+    #print("end effector pos", ee_w)
+    #print("cube pos", cube_pos_w)
     # Distance of the end-effector to the object: (num_envs,)
     object_ee_distance = torch.norm(cube_pos_w - ee_w, dim=1)
+    #print("distance", object_ee_distance)
+
+    reward = 1 - torch.tanh(object_ee_distance / std)
+    #print("reward", reward)
 
     return 1 - torch.tanh(object_ee_distance / std)
+
 
 
 def object_goal_distance(

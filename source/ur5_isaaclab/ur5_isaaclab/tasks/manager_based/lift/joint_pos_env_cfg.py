@@ -95,13 +95,13 @@ class UR5CubeLiftEnvCfg(LiftEnvCfg):
         marker_cfg.prim_path = "/Visuals/FrameTransformer"
         self.scene.ee_frame = FrameTransformerCfg(
             prim_path="{ENV_REGEX_NS}/Robot/world",
-            debug_vis=False,
+            debug_vis=True,
             visualizer_cfg=marker_cfg,
             target_frames=[
                 FrameTransformerCfg.FrameCfg(
                     prim_path="{ENV_REGEX_NS}/Robot/gripper_link",
                     name="end_effector",
-                    offset=OffsetCfg(pos=[0.0, 0, 0.0]),
+                    offset=OffsetCfg(pos=[-0.03, 0, 0.0]),
                 ),
             ],
         )

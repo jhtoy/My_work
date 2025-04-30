@@ -46,16 +46,16 @@ UR5_CFG = ArticulationCfg(
                 "wrist_2_joint", 
                 "wrist_3_joint",
             ],
-            velocity_limit=10.0,
-            effort_limit=75.0,
-            stiffness=1000.0,
-            damping=1000.0,   # 40
+            velocity_limit_sim=1.0,
+            effort_limit_sim=87.0,
+            stiffness=800.0,
+            damping=40.0,   # 40 #1000
         ),
         "gripper_actuator": ImplicitActuatorCfg(
             joint_names_expr=["robotiq_85_left_knuckle_joint","robotiq_85_right_knuckle_joint"],
-            effort_limit=100.0,  # 50
-            velocity_limit=0.2, # 200
-            stiffness=100, # 10
+            effort_limit_sim=5.0,  # 5
+            velocity_limit_sim=10.0, # 10
+            stiffness=50, # 10
             damping=1e2, # 25
         ),
     }
