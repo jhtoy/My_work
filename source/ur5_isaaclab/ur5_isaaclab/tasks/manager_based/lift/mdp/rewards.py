@@ -97,3 +97,36 @@ def joint_vel_l2(env: ManagerBasedRLEnv, asset_cfg: SceneEntityCfg = SceneEntity
     return torch.sum(torch.square(asset.data.joint_vel[:, asset_cfg.joint_ids]), dim=1)
 
 
+
+def gripper_reward(
+    env: ManagerBasedRLEnv,
+    threshold: float = 0.5,
+    asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+) -> torch.Tensor:
+    # get the articulation
+    asset: Articulation = env.scene[asset_cfg.name]
+
+    # turn the config’s joint_ids (maybe a slice) into a real list of ints
+    num_joints = asset.data.joint_pos.shape[1]
+    all_ids   = list(range(num_joints))
+    cfg_ids   = asset_cfg.joint_ids
+    if isinstance(cfg_ids, slice):
+        ids = all_ids[cfg_ids]
+    else:
+        ids = list(cfg_ids)  # assume it’s already a list/tuple
+
+    # now pick off the two “last” joint-IDs
+    last_two_ids = ids[-2:]
+
+    # positions → aperture
+    jp       = asset.data.joint_pos[:, last_two_ids]      # (N,2)
+    aperture = torch.abs(jp[:, 0] - jp[:, 1])             # (N,)
+
+    # mask: gripper “closed enough”
+    closed_mask = (aperture < threshold).to(torch.float32) # (N,)
+
+    # velocities → usage
+    jv    = asset.data.joint_vel[:, last_two_ids]         # (N,2)
+    usage = torch.sum(torch.abs(jv), dim=1)               # (N,)
+
+    return closed_mask * usage

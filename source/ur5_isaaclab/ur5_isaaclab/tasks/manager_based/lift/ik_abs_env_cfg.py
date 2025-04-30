@@ -46,7 +46,7 @@ class UR5CubeLiftEnvCfg(joint_pos_env_cfg.UR5CubeLiftEnvCfg):
                 command_type="pose",
                 use_relative_mode=False,
                 ik_method="dls"),
-            body_offset=DifferentialInverseKinematicsActionCfg.OffsetCfg(pos=[0.0, 0.0, 0.0],)) #pos=[0.0, 0.207, 0.0]
+            body_offset=DifferentialInverseKinematicsActionCfg.OffsetCfg(pos=[0.0, 0.1, 0.0],)) #pos=[0.0, 0.207, 0.0]
 @configclass
 class UR5CubeLiftEnvCfg_PLAY(UR5CubeLiftEnvCfg):
     def __post_init__(self):
@@ -72,10 +72,10 @@ class UR5TeddyBearLiftEnvCfg(UR5CubeLiftEnvCfg):
             ),
         )
 
-        self.scene.robot.actuators["gripper_actuator"].effort_limit = 50.0
-        self.scene.robot.actuators["gripper_actuator"].stiffness = 40.0
-        self.scene.robot.actuators["gripper_actuator"].damping = 10.0
-        self.scene.replicate_physics = False
+        #self.scene.robot.actuators["gripper_actuator"].effort_limit = 50.0
+        #self.scene.robot.actuators["gripper_actuator"].stiffness = 40.0
+        #self.scene.robot.actuators["gripper_actuator"].damping = 10.0
+        #self.scene.replicate_physics = False
 
         self.events.reset_object_position = EventTerm(
             func=mdp.reset_nodal_state_uniform,

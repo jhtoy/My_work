@@ -111,7 +111,7 @@ class EventCfg:
 class RewardsCfg:
     """Reward terms for the MDP."""
 
-    reaching_object = RewTerm(func=mdp.object_ee_distance, params={"std": 0.25}, weight=5.0)  ##
+    reaching_object = RewTerm(func=mdp.object_ee_distance, params={"std": 0.2}, weight=5.0)  ## 25
 
     lifting_object = RewTerm(func=mdp.object_is_lifted, params={"minimal_height": 0.04}, weight=15.0)
 
@@ -135,6 +135,12 @@ class RewardsCfg:
         weight=-1e-6,
         params={"asset_cfg": SceneEntityCfg("robot")},
     )
+
+
+    gripper_use = RewTerm(func=mdp.gripper_reward, params={"threshold": 0.5, "asset_cfg": SceneEntityCfg("robot")}, weight=0.001,)
+
+
+
 
 
 @configclass

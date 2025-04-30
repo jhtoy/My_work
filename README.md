@@ -40,10 +40,10 @@ This repository contains the implementation of the UR5 robot with the gripper ro
 4. **install de python package**
 
     ```bash
-    cd source/ur5_isaaclab/ur5_isaaclab
+    cd source/ur5_isaaclab/
     ```
     ```bash
-    pip install pip install -e .
+        pip install -e .
     ```
 
 ## Examples
