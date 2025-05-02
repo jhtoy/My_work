@@ -19,8 +19,8 @@ UR5_CFG = ArticulationCfg(
         ),
         articulation_props=sim_utils.ArticulationRootPropertiesCfg(
             enabled_self_collisions=True,
-            solver_position_iteration_count=4,
-            solver_velocity_iteration_count=0,
+            solver_position_iteration_count=8, # 4
+            solver_velocity_iteration_count=2, # 0
         ),
     ),
     init_state=ArticulationCfg.InitialStateCfg(
@@ -53,10 +53,10 @@ UR5_CFG = ArticulationCfg(
         ),
         "gripper_actuator": ImplicitActuatorCfg(
             joint_names_expr=["robotiq_85_left_knuckle_joint","robotiq_85_right_knuckle_joint"],
-            effort_limit_sim=5.0,  # 5
-            velocity_limit_sim=10.0, # 10
-            stiffness=50, # 10
-            damping=1e2, # 25
+            effort_limit_sim=0.6,  # 5 200
+            velocity_limit_sim=5.0, # 10 5
+            stiffness=600, # 10   800
+            damping=40, # 25 40
         ),
     }
 )

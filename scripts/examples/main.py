@@ -13,7 +13,6 @@ import torch
 import time
 import isaaclab.sim as sim_utils
 from isaaclab.scene import InteractiveScene, InteractiveSceneCfg
-from ur5_isaaclab.robots.ur5_cfg import UR5_CFG # import robot config
 from scene import scene_config  # import scene with the robot, table, cameras, etc
 from controller import control_gripper  # import gripper controller
 
@@ -29,7 +28,7 @@ def run_simulator(sim, scene):
     ur5.reset()
 
     gripper_open = True
-    toggle_interval = 3.0  
+    toggle_interval = 10.0  
     last_toggle_time = time.time()
 
     while simulation_app.is_running():

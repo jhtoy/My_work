@@ -15,7 +15,7 @@ from isaaclab.scene import InteractiveSceneCfg
 from isaaclab.sensors.frame_transformer.frame_transformer_cfg import FrameTransformerCfg
 from isaaclab.sim.spawners.from_files.from_files_cfg import GroundPlaneCfg, UsdFileCfg
 from isaaclab.utils import configclass
-
+import math
 
 from . import mdp
 from ur5_isaaclab import package_root
@@ -111,7 +111,7 @@ class EventCfg:
 class RewardsCfg:
     """Reward terms for the MDP."""
 
-    reaching_object = RewTerm(func=mdp.object_ee_distance, params={"std": 0.2}, weight=5.0)  ## 25
+    reaching_object = RewTerm(func=mdp.object_ee_distance, params={"std": 0.12}, weight=7.0)  ## .25
 
     lifting_object = RewTerm(func=mdp.object_is_lifted, params={"minimal_height": 0.04}, weight=15.0)
 
@@ -128,18 +128,13 @@ class RewardsCfg:
     )
 
     # action penalty
-    action_rate = RewTerm(func=mdp.action_rate_l2, weight=-1e-6)  #7
+    action_rate = RewTerm(func=mdp.action_rate_l2, weight=-1e-5)  #7
 
     joint_vel = RewTerm(
         func=mdp.joint_vel_l2,
-        weight=-1e-6,
+        weight=-1e-5,
         params={"asset_cfg": SceneEntityCfg("robot")},
     )
-
-
-    gripper_use = RewTerm(func=mdp.gripper_reward, params={"threshold": 0.5, "asset_cfg": SceneEntityCfg("robot")}, weight=0.001,)
-
-
 
 
 
@@ -159,11 +154,11 @@ class CurriculumCfg:
     """Curriculum terms for the MDP."""
 
     action_rate = CurrTerm(
-        func=mdp.modify_reward_weight, params={"term_name": "action_rate", "weight": -1e-5, "num_steps": 200000}
+        func=mdp.modify_reward_weight, params={"term_name": "action_rate", "weight": -1e-4, "num_steps": 200000}
     )
 
     joint_vel = CurrTerm(
-        func=mdp.modify_reward_weight, params={"term_name": "joint_vel", "weight": -1e-5, "num_steps": 200000}
+        func=mdp.modify_reward_weight, params={"term_name": "joint_vel", "weight": -1e-4, "num_steps": 200000}
     )
 
 
