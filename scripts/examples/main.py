@@ -13,8 +13,8 @@ import torch
 import time
 import isaaclab.sim as sim_utils
 from isaaclab.scene import InteractiveScene, InteractiveSceneCfg
-from scene import scene_config  # import scene with the robot, table, cameras, etc
-from controller import control_gripper  # import gripper controller
+from scenes.scene_01 import scene_config  # import scene with the robot, table, cameras, etc
+from controllers.controller import control_gripper  # import gripper controller
 
 def run_simulator(sim, scene):
     sim_dt = sim.get_physics_dt()

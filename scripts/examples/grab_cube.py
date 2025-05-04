@@ -18,8 +18,8 @@ from isaaclab.controllers import DifferentialIKController, DifferentialIKControl
 from isaaclab.managers import SceneEntityCfg
 from isaaclab.utils.math import subtract_frame_transforms
 from ur5_isaaclab.robots.ur5_cfg import UR5_CFG
-from scene import scene_config
-from controller import control_gripper
+from scenes.scene_01 import scene_config 
+from controllers.controller import control_gripper
 
 # --- Función modificada de control_gripper ---
 def control_gripper(ur5, open=True):

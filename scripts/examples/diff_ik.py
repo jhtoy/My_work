@@ -19,7 +19,7 @@ from isaaclab.managers import SceneEntityCfg
 from isaaclab.utils.math import subtract_frame_transforms
 
 from ur5_isaaclab.robots.ur5_cfg import UR5_CFG
-from scene import scene_config 
+from scenes.scene_01 import scene_config 
 
 def run_simulator(sim: sim_utils.SimulationContext, scene: InteractiveScene):
     sim_dt = sim.get_physics_dt()
