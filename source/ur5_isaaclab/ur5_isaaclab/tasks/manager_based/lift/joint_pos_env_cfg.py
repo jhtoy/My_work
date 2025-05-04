@@ -29,7 +29,7 @@ from isaaclab.markers.config import FRAME_MARKER_CFG  # isort: skip
 from ur5_isaaclab.robots.ur5_cfg import UR5_CFG
 from isaaclab_tasks.manager_based.manipulation.lift import mdp
 from ur5_isaaclab.tasks.manager_based.lift.lift_env_cfg import LiftEnvCfg
-
+from ur5_isaaclab import package_root
 
 
 @configclass
@@ -77,7 +77,10 @@ class UR5CubeLiftEnvCfg(LiftEnvCfg):
                 pos=[0.5, 0, 0.02]   #initial position of the object
             ),
             spawn=UsdFileCfg(
-                usd_path=f"{ISAAC_NUCLEUS_DIR}/Props/Blocks/DexCube/dex_cube_instanceable.usd",
+                #usd_path=f"{ISAAC_NUCLEUS_DIR}/Props/Blocks/DexCube/dex_cube_instanceable.usd",  # cube
+                usd_path=f"{ISAAC_NUCLEUS_DIR}/Props/YCB/Axis_Aligned_Physics/005_tomato_soup_can.usd", # can 
+                #usd_path=os.path.join(package_root, "assets", "035_power_drill.usd"),
+                #usd_path=os.path.join(package_root, "assets", "tuna_can.usd"),
                 scale=(0.6, 0.6, 0.6),
                 rigid_props=RigidBodyPropertiesCfg(
                     solver_position_iteration_count=16,

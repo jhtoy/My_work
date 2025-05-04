@@ -43,7 +43,7 @@ def control_gripper(ur5, open=True):
     joint_ids = torch.tensor([left_index, right_index], device=ur5.device)
 
     # Depuración: imprimir valores establecidos
-    print(f"Setting gripper targets -> Left: {target_left:.4f} rad, Right: {target_right:.4f} rad")
+    #print(f"Setting gripper targets -> Left: {target_left:.4f} rad, Right: {target_right:.4f} rad")
 
     ur5.set_joint_position_target(gripper_target, joint_ids=joint_ids)
 
@@ -54,8 +54,8 @@ def run_simulator(sim, scene):
     
     phase = "approach"  # Puede ser "approach" o "move"
     gripper_closed = False
-    wait_delay_before_closing = 3.0  # Tiempo (en segundos) antes de cerrar la garra
-    wait_delay_after_closing = 10.0   # Tiempo de espera después de cerrar la garra
+    wait_delay_before_closing = 1.0  # Tiempo (en segundos) antes de cerrar la garra
+    wait_delay_after_closing = 1.0   # Tiempo de espera después de cerrar la garra
     approach_time = None
     post_grasp_target = torch.tensor([[0.0, 0.5, 0.5]], device=sim.device).repeat(scene.num_envs, 1)
     
