@@ -162,3 +162,6 @@ class UR5CubeLiftEnvCfg_PLAY(UR5CubeLiftEnvCfg):
         self.scene.env_spacing = 2.5
         self.observations.policy.enable_corruption = False
 
+@configclass
+class UR5CubeLiftMovingEnvCfg(UR5CubeLiftEnvCfg):
+    pass
