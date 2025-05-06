@@ -1,7 +1,7 @@
 import argparse
 from isaaclab.app import AppLauncher
 
-parser = argparse.ArgumentParser(description="Move an object")
+parser = argparse.ArgumentParser(description="Move an object back and forth in Y + gravity")
 parser.add_argument("--num_envs", type=int, default=1, help="Number of environments")
 AppLauncher.add_app_launcher_args(parser)
 args_cli = parser.parse_args()
@@ -16,20 +16,31 @@ from scenes.scene_02 import scene_config
 
 def run_simulator(sim, scene):
     sim_dt = sim.get_physics_dt()
-    desired_speed_y = 0.3  
+    speed_y = 0.3
+    step_count = 0
+    threshold_steps = 250 
+
     cube = scene["cube"]
 
     while simulation_app.is_running():
-        # 1) Leer el estado raíz actual para preservar la componente Z de la velocidad (gravedad)
-        root_state = cube.data.root_state_w.clone()        # [num_envs, 13]: pos(3), quat(4), lin_vel(3), ang_vel(3)
-        lin_vel = root_state[:, 7:10]                      # [vx, vy, vz]
-        ang_vel = root_state[:, 10:13]                     # [wx, wy, wz]
+        # Leer estado actual para preservar componente Z de velocidad (gravedad)
+        root_state = cube.data.root_state_w.clone()      # [num_envs, 13]
+        lin_vel = root_state[:, 7:10]                    # [vx, vy, vz]
+        ang_vel = root_state[:, 10:13]                   # [wx, wy, wz]
 
-        lin_vel[:, 1] = desired_speed_y
+        # Asignar velocidad deseada en Y (vy), preservar vx y vz
+        lin_vel[:, 1] = speed_y
 
+        # Aplicar la nueva velocidad
         cube.write_root_velocity_to_sim(torch.cat([lin_vel, ang_vel], dim=1))
 
+        # Actualizar contador y, si toca, invertir dirección
+        step_count += 1
+        if step_count >= threshold_steps:
+            speed_y = -speed_y
+            step_count = 0
 
+        # Pasos de simulación
         scene.write_data_to_sim()
         sim.step()
         scene.update(sim_dt)
@@ -38,6 +49,7 @@ def run_simulator(sim, scene):
 def main():
     sim_cfg = sim_utils.SimulationCfg(device=args_cli.device)
     sim = sim_utils.SimulationContext(sim_cfg)
+    # Ajuste opcional de la cámara
     sim.set_camera_view([-0.8, 2.0, 1.3], [-0.2, 0.3, 0.70])
 
     scene_cfg = scene_config(num_envs=args_cli.num_envs, env_spacing=3.0)

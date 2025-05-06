@@ -11,8 +11,22 @@ from isaaclab.sim.schemas.schemas_cfg import RigidBodyPropertiesCfg
 from isaaclab.sim.spawners.from_files.from_files_cfg import UsdFileCfg
 from isaaclab.markers.config import FRAME_MARKER_CFG
 from isaaclab.sensors.frame_transformer.frame_transformer_cfg import OffsetCfg
+from isaaclab.sim import MultiUsdFileCfg
 
 from ur5_isaaclab import package_root
+
+usd_paths = [
+    f"{ISAAC_NUCLEUS_DIR}/Props/YCB/Axis_Aligned_Physics/005_tomato_soup_can.usd",
+    f"{ISAAC_NUCLEUS_DIR}/Props/Blocks/DexCube/dex_cube_instanceable.usd",
+    #os.path.join(package_root, "assets", "035_power_drill.usd"),
+    #os.path.join(package_root, "assets", "tuna_can.usd"),
+    #os.path.join(package_root, "assets", "banana.usd"),
+    #os.path.join(package_root, "assets", "mug.usd"),
+    #os.path.join(package_root, "assets", "marker.usd"),
+]
+
+
+
 
 
 @configclass
@@ -37,18 +51,19 @@ class scene_config(InteractiveSceneCfg):
     cube = RigidObjectCfg(
         prim_path="{ENV_REGEX_NS}/Object",
         init_state=RigidObjectCfg.InitialStateCfg(pos=[0.0, 0, 0.64], rot=[1, 0, 0, 0]),
-        spawn=UsdFileCfg(
-            usd_path=f"{ISAAC_NUCLEUS_DIR}/Props/Blocks/DexCube/dex_cube_instanceable.usd",
-            scale=(0.8, 0.8, 0.8),
-            rigid_props=RigidBodyPropertiesCfg(
-                solver_position_iteration_count=16,
-                solver_velocity_iteration_count=1,
-                max_angular_velocity=1000.0,
-                max_linear_velocity=1000.0,
-                max_depenetration_velocity=5.0,
-                disable_gravity=False,  
+        spawn=MultiUsdFileCfg(
+                usd_path=usd_paths,
+                random_choice=True,
+                scale=(0.6, 0.6, 0.6),
+                rigid_props=RigidBodyPropertiesCfg(
+                    solver_position_iteration_count=16,
+                    solver_velocity_iteration_count=1,
+                    max_angular_velocity=1000.0,
+                    max_linear_velocity=1000.0,
+                    max_depenetration_velocity=5.0,
+                    disable_gravity=False,
+                ),
             ),
-        ),
     )
     
     def __post_init__(self):
