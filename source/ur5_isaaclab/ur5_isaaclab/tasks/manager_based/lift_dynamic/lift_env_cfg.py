@@ -108,12 +108,12 @@ class EventCfg:
 
     move_object = EventTerm(
         func=mdp.continuous_move,
-        mode="interval",                           # ← use the interval mode
-        interval_range_s=(0.01, 0.01),             # one callback every physics step
+        mode="interval",                           
+        interval_range_s=(0.01, 0.01),            
         params={
             "asset_cfg": SceneEntityCfg("object", body_names="Object"),
             "speed": 0.3,
-            "threshold_steps": 25,
+            "threshold_steps": 40,
         },
     )
 
@@ -139,7 +139,7 @@ class RewardsCfg:
     )
 
     # action penalty
-    action_rate = RewTerm(func=mdp.action_rate_l2, weight=-2e-5)  #7
+    action_rate = RewTerm(func=mdp.action_rate_l2, weight=-3e-5)  #-2e-5
 
     joint_vel = RewTerm(
         func=mdp.joint_vel_l2,
@@ -165,7 +165,7 @@ class CurriculumCfg:
     """Curriculum terms for the MDP."""
 
     action_rate = CurrTerm(
-        func=mdp.modify_reward_weight, params={"term_name": "action_rate", "weight": -2e-4, "num_steps": 200000}
+        func=mdp.modify_reward_weight, params={"term_name": "action_rate", "weight": -3e-4, "num_steps": 200000}
     )
 
     joint_vel = CurrTerm(

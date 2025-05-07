@@ -43,7 +43,7 @@ This repository contains the implementation of the UR5 robot with the gripper ro
     cd source/ur5_isaaclab/
     ```
     ```bash
-        pip install -e .
+    pip install -e .
     ```
 
 ## Examples
@@ -69,4 +69,8 @@ This respository contains two working enviroment for the UR5 robot. You can find
 10. **To play in livestream mode**
     ```bash
     python scripts/rsl_rl/play.py --task=Isaac-Lift-Cube-UR5-v0 --num_envs=1 --headless --livestream 2
+    ```
+11. **To train the reinforcement learning dynamic lift cube enviroment**
+    ```bash
+    python scripts/rsl_rl/train.py --task=Isaac-Lift-Cube-UR5-Moving-v0 --headless
     ```

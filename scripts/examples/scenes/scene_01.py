@@ -16,7 +16,7 @@ from isaaclab.sim import MultiUsdFileCfg
 from ur5_isaaclab import package_root
 
 usd_paths = [
-    f"{ISAAC_NUCLEUS_DIR}/Props/YCB/Axis_Aligned_Physics/005_tomato_soup_can.usd",
+    #f"{ISAAC_NUCLEUS_DIR}/Props/YCB/Axis_Aligned_Physics/005_tomato_soup_can.usd",
     f"{ISAAC_NUCLEUS_DIR}/Props/Blocks/DexCube/dex_cube_instanceable.usd",
     #os.path.join(package_root, "assets", "035_power_drill.usd"),
     #os.path.join(package_root, "assets", "tuna_can.usd"),
