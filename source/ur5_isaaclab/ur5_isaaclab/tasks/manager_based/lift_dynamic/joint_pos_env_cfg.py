@@ -4,8 +4,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 import math
-import os
-from isaaclab.assets import RigidObjectCfg, DeformableObjectCfg
+from isaaclab.assets import RigidObjectCfg
 from isaaclab.sensors import FrameTransformerCfg
 from isaaclab.sensors.frame_transformer.frame_transformer_cfg import OffsetCfg
 from isaaclab.sim.schemas.schemas_cfg import RigidBodyPropertiesCfg
@@ -23,7 +22,7 @@ from isaaclab.managers import (
 from isaaclab.scene import InteractiveSceneCfg
 from isaaclab.utils import configclass
 from isaaclab.utils.assets import ISAAC_NUCLEUS_DIR
-
+import  os
 # Pre-defined configs
 from isaaclab.markers.config import FRAME_MARKER_CFG  # isort: skip
 from ur5_isaaclab.robots.ur5_cfg import UR5_CFG
@@ -81,13 +80,14 @@ class UR5CubeLiftEnvCfg(LiftEnvCfg):
             },
         )
 
-        self.commands.object_pose.body_name = "gripper_link" 
+        self.commands.object_pose.body_name = "gripper_link"
 
         self.scene.object = RigidObjectCfg(
             prim_path="{ENV_REGEX_NS}/Object",
             debug_vis=False,
             init_state=RigidObjectCfg.InitialStateCfg(
-                pos=[0.5, 0.0, 0.02],        # posición inicial
+                pos=[0.5, 0.0, 0.0],        # posición inicial
+                rot=[0.70711, -0.70711, 0.0, 0.0],    # orientación inicial (cuaternión)  # mug = [0.70711, -0.70711, 0.0, 0.0]
                 lin_vel=[0.0, 0.0, 0.0],     # velocidad inicial en Y
                 ang_vel=[0.0, 0.0, 0.0],     # sin giro
             ),

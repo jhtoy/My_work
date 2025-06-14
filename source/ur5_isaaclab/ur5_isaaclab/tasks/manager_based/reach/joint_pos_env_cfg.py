@@ -7,12 +7,11 @@ import math
 import os
 from isaaclab.utils import configclass
 
-import isaaclab_tasks.manager_based.manipulation.reach.mdp as mdp
-from isaaclab_tasks.manager_based.manipulation.reach.reach_env_cfg_ur5 import ReachEnvCfg
+import ur5_isaaclab.tasks.manager_based.reach.mdp as mdp
+from ur5_isaaclab.tasks.manager_based.reach.reach_env_cfg_ur5 import ReachEnvCfg
 
 
 from ur5_isaaclab.robots.ur5_cfg import UR5_CFG
-
 
 @configclass
 class UR5ReachEnvCfg(ReachEnvCfg):
@@ -25,16 +24,16 @@ class UR5ReachEnvCfg(ReachEnvCfg):
         # override events
         self.events.reset_robot_joints.params["position_range"] = (0.75, 1.25)
         # override rewards
-        self.rewards.end_effector_position_tracking.params["asset_cfg"].body_names = ["gripper"]
-        self.rewards.end_effector_position_tracking_fine_grained.params["asset_cfg"].body_names = ["gripper"]
-        self.rewards.end_effector_orientation_tracking.params["asset_cfg"].body_names = ["gripper"]
+        self.rewards.end_effector_position_tracking.params["asset_cfg"].body_names = ["gripper_link"]
+        self.rewards.end_effector_position_tracking_fine_grained.params["asset_cfg"].body_names = ["gripper_link"]
+        self.rewards.end_effector_orientation_tracking.params["asset_cfg"].body_names = ["gripper_link"]
         # override actions
         self.actions.arm_action = mdp.JointPositionActionCfg(
             asset_name="robot", joint_names=["shoulder_pan_joint", "shoulder_lift_joint", "elbow_joint", "wrist_1_joint", "wrist_2_joint", "wrist_3_joint"], scale=0.1, use_default_offset=True
         )
         # override command generator body
         # end-effector is along x-direction
-        self.commands.ee_pose.body_name = "gripper"
+        self.commands.ee_pose.body_name = "gripper_link"
         self.commands.ee_pose.ranges.pitch = (math.pi / 2, math.pi / 2)
 
 

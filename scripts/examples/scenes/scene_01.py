@@ -88,7 +88,7 @@ class scene_config(InteractiveSceneCfg):
                 prim_path="{ENV_REGEX_NS}/ur5/wrist_3_link",
                 offset=OffsetCfg(pos=[0.0, 0.23, 0])  # offset for the gripper frame
             )],
-            debug_vis=False,
+            debug_vis=True,
             visualizer_cfg=marker_cfg
         )
 #rot=[0.0, 0.0, 0.70711, 0.70711]

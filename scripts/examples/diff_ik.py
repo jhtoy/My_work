@@ -23,10 +23,10 @@ from scenes.scene_01 import scene_config
 
 def run_simulator(sim: sim_utils.SimulationContext, scene: InteractiveScene):
     sim_dt = sim.get_physics_dt()
-    
+
     diff_ik_cfg = DifferentialIKControllerCfg(command_type="pose", use_relative_mode=False, ik_method="dls")
     diff_ik_controller = DifferentialIKController(diff_ik_cfg, num_envs=scene.num_envs, device=sim.device)
-    
+
     robot_entity_cfg = SceneEntityCfg(
         "ur5",
         joint_names=[
@@ -42,48 +42,42 @@ def run_simulator(sim: sim_utils.SimulationContext, scene: InteractiveScene):
     robot_entity_cfg.resolve(scene)
     ee_jacobi_idx = robot_entity_cfg.body_ids[0] - 1
 
-    ee_goals = [
-        [0.5,  0.0, 0.5, 0.0, 0.0, 0.0, 1.0],  # (x,y,z,qz,qy,qz,qw)
-        [0.8, -0.2, 0.55, 0.0, 0.0, 0.0, 1.0],  
-        [0.4,  0.4, 0.65, 0.0, 0.0, 0.0, 1.0],  
-        [0.6, -0.3, 0.7, 0.0, 0.0, 0.0, 1.0],   
-        [0.3, -0.1, 0.45, 0.0, 0.0, 0.0, 1.0]  
-    ]
-    ee_goals = torch.tensor(ee_goals, device=sim.device)
-    current_goal_idx = 0
+    ee_goal = torch.tensor([[0.5, -0.2, 0.5, 1.0, 0.0, 0.0, 0.0]], device=sim.device)
     ik_commands = torch.zeros(scene.num_envs, diff_ik_controller.action_dim, device=sim.device)
-    ik_commands[:] = ee_goals[current_goal_idx]
+    ik_commands[:] = ee_goal
 
-    count = 0
+    ur5 = scene["ur5"]
+    joint_pos = ur5.data.default_joint_pos.clone()
+    joint_vel = ur5.data.default_joint_vel.clone()
+    ur5.write_joint_state_to_sim(joint_pos, joint_vel)
+    ur5.reset()
+    diff_ik_controller.reset()
+    diff_ik_controller.set_command(ik_commands)
+
     while simulation_app.is_running():
-        ur5 = scene["ur5"]
-        if count % 150 == 0:
-            count = 0
-            joint_pos = ur5.data.default_joint_pos.clone()
-            joint_vel = ur5.data.default_joint_vel.clone()
-            ur5.write_joint_state_to_sim(joint_pos, joint_vel)
-            ur5.reset()
-            diff_ik_controller.reset()
-            diff_ik_controller.set_command(ik_commands)
-            print("change pos")
-            current_goal_idx = (current_goal_idx + 1) % len(ee_goals)
-            ik_commands[:] = ee_goals[current_goal_idx]
-        else:
-            jacobian = ur5.root_physx_view.get_jacobians()[:, ee_jacobi_idx, :, robot_entity_cfg.joint_ids]
-            ee_pose_w = ur5.data.body_state_w[:, robot_entity_cfg.body_ids[0], 0:7]
-            root_pose_w = ur5.data.root_state_w[:, 0:7]
-            joint_pos = ur5.data.joint_pos[:, robot_entity_cfg.joint_ids]
-            ee_pos_b, ee_quat_b = subtract_frame_transforms(
-                root_pose_w[:, :3], root_pose_w[:, 3:7],
-                ee_pose_w[:, :3], ee_pose_w[:, 3:7]
-            )
-            joint_pos_des = diff_ik_controller.compute(ee_pos_b, ee_quat_b, jacobian, joint_pos)
-            ur5.set_joint_position_target(joint_pos_des, joint_ids=robot_entity_cfg.joint_ids)
-        
+        jacobian = ur5.root_physx_view.get_jacobians()[:, ee_jacobi_idx, :, robot_entity_cfg.joint_ids]
+        ee_pose_w = ur5.data.body_state_w[:, robot_entity_cfg.body_ids[0], 0:7]
+        root_pose_w = ur5.data.root_state_w[:, 0:7]
+        joint_pos = ur5.data.joint_pos[:, robot_entity_cfg.joint_ids]
+        ee_pos_b, ee_quat_b = subtract_frame_transforms(
+            root_pose_w[:, :3], root_pose_w[:, 3:7],
+            ee_pose_w[:, :3], ee_pose_w[:, 3:7]
+        )
+        joint_pos_des = diff_ik_controller.compute(ee_pos_b, ee_quat_b, jacobian, joint_pos)
+        print("=== Differential IK Controller ===")
+        print("Input:")
+        print(f"  ee_pos_b: {ee_pos_b.cpu().numpy()}")
+        print(f"  ee_quat_b: {ee_quat_b.cpu().numpy()}")
+        print(f"  joint_pos: {joint_pos.cpu().numpy()}")
+        print("Output:")
+        joint_pos_des = diff_ik_controller.compute(ee_pos_b, ee_quat_b, jacobian, joint_pos)
+        print(f"  joint_pos_des: {joint_pos_des.cpu().numpy()}")
+
+        ur5.set_joint_position_target(joint_pos_des, joint_ids=robot_entity_cfg.joint_ids)
+
         scene.write_data_to_sim()
         sim.step()
         scene.update(sim_dt)
-        count += 1
         ur5.update(sim_dt)
 
 def main():
@@ -92,7 +86,7 @@ def main():
     sim.set_camera_view([3.5, 0.0, 3.2], [0.0, 0.0, 0.5])
     scene_cfg = scene_config(num_envs=args_cli.num_envs, env_spacing=3.0)
     scene = InteractiveScene(scene_cfg)
-    
+
     sim.reset()
     run_simulator(sim, scene)
 
