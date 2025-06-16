@@ -35,12 +35,19 @@ def object_position_in_robot_root_frame(
 
 
 
-def continuous_move(env, valid_env_ids, *, asset_cfg, speed, threshold_steps):
+def continuous_move(env, valid_env_ids, *, asset_cfg, speed=None, speed_range=None, threshold_steps=40):
     # lazy init
     if not hasattr(env, "_move_counter"):
         env._move_counter = torch.zeros(env.num_envs, dtype=torch.int32, device=env.device)
-        env._move_speed   = speed
-        env._move_thresh  = threshold_steps
+        
+        if speed_range is not None:
+            low, high = speed_range
+            speeds = torch.empty(env.num_envs, device=env.device).uniform_(low, high)
+            env._move_speed = speeds
+        else:
+            env._move_speed = torch.full((env.num_envs,), speed, device=env.device)
+
+        env._move_thresh = threshold_steps
 
     idx = valid_env_ids
     obj = env.scene[asset_cfg.name]
@@ -48,17 +55,16 @@ def continuous_move(env, valid_env_ids, *, asset_cfg, speed, threshold_steps):
     lin = root[:, 7:10]
     ang = root[:, 10:13]
 
-    lin[idx, 1] = env._move_speed
+    lin[idx, 1] = env._move_speed[idx]
     obj.write_root_velocity_to_sim(torch.cat([lin, ang], dim=1))
 
-    # <-- use carb.log_info, not sim_utils.log_info
     carb.log_info(f"[continuous_move] envs={idx.tolist()}, "
                   f"counter={int(env._move_counter[idx][0])}, "
-                  f"speed={env._move_speed}")
+                  f"speed={env._move_speed[idx][0]:.3f}")
 
-    # increment & flip
     env._move_counter[idx] += 1
     flip = env._move_counter >= env._move_thresh
     if flip.any():
-        env._move_speed = -env._move_speed
+        # Invert speed for flipped environments
+        env._move_speed[flip] = -env._move_speed[flip]
         env._move_counter[flip] = 0
