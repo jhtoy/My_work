@@ -112,10 +112,23 @@ class EventCfg:
         interval_range_s=(0.01, 0.01),
         params={
             "asset_cfg": SceneEntityCfg("object", body_names="Object"),
-            "speed_range": (0.1, 0.7),
+            "speed_range": (0.3, 0.3),
             "threshold_steps": 40,
+            "motion_type": "sin",     # tipo de movimiento
+            "period": 20,            # duración en steps de un ciclo completo
         },
     )
+
+    """move_object = EventTerm(
+        func=mdp.continuous_move,
+        mode="interval",
+        interval_range_s=(0.01, 0.01),
+        params={
+            "asset_cfg": SceneEntityCfg("object", body_names="Object"),
+            "speed_range": (0.3, 0.3),
+            "threshold_steps": 40,
+        },
+    )"""
 
 
 

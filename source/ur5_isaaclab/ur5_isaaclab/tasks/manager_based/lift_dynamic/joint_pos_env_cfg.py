@@ -128,7 +128,7 @@ class UR5CubeLiftEnvCfg(LiftEnvCfg):
         object_marker_cfg.prim_path = "/Visuals/ObjectMarker"
         self.scene.object_frame = FrameTransformerCfg(
             prim_path="{ENV_REGEX_NS}/Object",  
-            debug_vis=False,
+            debug_vis=True,
             visualizer_cfg=object_marker_cfg,
             target_frames=[
                 FrameTransformerCfg.FrameCfg(
