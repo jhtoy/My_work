@@ -24,7 +24,7 @@ class UR5CubeLiftEnvCfg(joint_pos_env_cfg.UR5CubeLiftEnvCfg):
         super().__post_init__()
         # Set UR5 robot config
         self.scene.robot = UR5_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")
-        # Use IK action
+        # Use IK controller as an action
         self.actions.arm_action = DifferentialInverseKinematicsActionCfg(
             asset_name="robot",
             joint_names=[
@@ -41,10 +41,8 @@ class UR5CubeLiftEnvCfg(joint_pos_env_cfg.UR5CubeLiftEnvCfg):
                 use_relative_mode=False,
                 ik_method="dls"
             ),
-            body_offset=DifferentialInverseKinematicsActionCfg.OffsetCfg(pos=[0.0, 0.1, 0.0]),
+            body_offset=DifferentialInverseKinematicsActionCfg.OffsetCfg(pos=[0.0, 0.1, 0.0]), # add an offset for the grippper
         )
-
-
 
 @configclass
 class UR5CubeLiftEnvCfg_PLAY(UR5CubeLiftEnvCfg):

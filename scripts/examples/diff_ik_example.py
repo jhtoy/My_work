@@ -1,3 +1,10 @@
+# This is a basic example on how to use the Differential IK controller with the UR5
+# This code imports the scene configuration (robot, object,ground, light)
+
+
+# To launch from package source:   python scripts/examples/diff_ik_example.py --num_envs=1
+
+# First the simulation needs to be set up, this is done using the AppLauncher from isaaclab.app
 import argparse
 from isaaclab.app import AppLauncher
 parser = argparse.ArgumentParser(description="UR5 with Differential IK Controller")
@@ -7,26 +14,27 @@ args_cli = parser.parse_args()
 app_launcher = AppLauncher(args_cli)
 simulation_app = app_launcher.app
 
-import os
-import math
+
 import torch
 import isaaclab.sim as sim_utils
-from isaaclab.assets import Articulation, ArticulationCfg, AssetBaseCfg
-from isaaclab.scene import InteractiveScene, InteractiveSceneCfg
-from isaaclab.utils import configclass
+from isaaclab.scene import InteractiveScene
 from isaaclab.controllers import DifferentialIKController, DifferentialIKControllerCfg
 from isaaclab.managers import SceneEntityCfg
 from isaaclab.utils.math import subtract_frame_transforms
 
-from ur5_isaaclab.robots.ur5_cfg import UR5_CFG
-from scenes.scene_01 import scene_config 
+
+# import the scene configuration declared in the scene_01.py file inside the scenes directory
+from scenes.scene_01 import scene_config
+
 
 def run_simulator(sim: sim_utils.SimulationContext, scene: InteractiveScene):
     sim_dt = sim.get_physics_dt()
 
+    # create a differential IK controller object
     diff_ik_cfg = DifferentialIKControllerCfg(command_type="pose", use_relative_mode=False, ik_method="dls")
     diff_ik_controller = DifferentialIKController(diff_ik_cfg, num_envs=scene.num_envs, device=sim.device)
 
+    # Robot Joints used by the controller
     robot_entity_cfg = SceneEntityCfg(
         "ur5",
         joint_names=[
@@ -42,6 +50,7 @@ def run_simulator(sim: sim_utils.SimulationContext, scene: InteractiveScene):
     robot_entity_cfg.resolve(scene)
     ee_jacobi_idx = robot_entity_cfg.body_ids[0] - 1
 
+    # Set a goal for the end-effector
     ee_goal = torch.tensor([[0.5, -0.2, 0.5, 1.0, 0.0, 0.0, 0.0]], device=sim.device)
     ik_commands = torch.zeros(scene.num_envs, diff_ik_controller.action_dim, device=sim.device)
     ik_commands[:] = ee_goal
@@ -64,14 +73,15 @@ def run_simulator(sim: sim_utils.SimulationContext, scene: InteractiveScene):
             ee_pose_w[:, :3], ee_pose_w[:, 3:7]
         )
         joint_pos_des = diff_ik_controller.compute(ee_pos_b, ee_quat_b, jacobian, joint_pos)
-        print("=== Differential IK Controller ===")
-        print("Input:")
-        print(f"  ee_pos_b: {ee_pos_b.cpu().numpy()}")
-        print(f"  ee_quat_b: {ee_quat_b.cpu().numpy()}")
-        print(f"  joint_pos: {joint_pos.cpu().numpy()}")
-        print("Output:")
-        joint_pos_des = diff_ik_controller.compute(ee_pos_b, ee_quat_b, jacobian, joint_pos)
-        print(f"  joint_pos_des: {joint_pos_des.cpu().numpy()}")
+
+        # print("=== Differential IK Controller ===")
+        # print("Input:")
+        # print(f"  ee_pos_b: {ee_pos_b.cpu().numpy()}")
+        # print(f"  ee_quat_b: {ee_quat_b.cpu().numpy()}")
+        # print(f"  joint_pos: {joint_pos.cpu().numpy()}")
+        # print("Output:")
+        # joint_pos_des = diff_ik_controller.compute(ee_pos_b, ee_quat_b, jacobian, joint_pos)
+        # print(f"  joint_pos_des: {joint_pos_des.cpu().numpy()}")
 
         ur5.set_joint_position_target(joint_pos_des, joint_ids=robot_entity_cfg.joint_ids)
 
@@ -79,6 +89,7 @@ def run_simulator(sim: sim_utils.SimulationContext, scene: InteractiveScene):
         sim.step()
         scene.update(sim_dt)
         ur5.update(sim_dt)
+
 
 def main():
     sim_cfg = sim_utils.SimulationCfg(device=args_cli.device)
@@ -89,6 +100,7 @@ def main():
 
     sim.reset()
     run_simulator(sim, scene)
+
 
 if __name__ == "__main__":
     main()

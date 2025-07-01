@@ -1,16 +1,16 @@
 import os
 import isaaclab.sim as sim_utils
-from isaaclab.assets import AssetBaseCfg, ArticulationCfg
-from isaaclab.sensors import CameraCfg, FrameTransformerCfg
+from isaaclab.assets import AssetBaseCfg
+from isaaclab.sensors import CameraCfg
 from isaaclab.scene import InteractiveSceneCfg
 from isaaclab.utils import configclass
 from isaaclab.assets import RigidObjectCfg
 from isaaclab.utils.assets import ISAAC_NUCLEUS_DIR
 from isaaclab.sim.schemas.schemas_cfg import RigidBodyPropertiesCfg
 from isaaclab.sim.spawners.from_files.from_files_cfg import UsdFileCfg
-from isaaclab.markers.config import FRAME_MARKER_CFG
-from isaaclab.sensors.frame_transformer.frame_transformer_cfg import OffsetCfg
 
+
+# define the path to the package root
 from ur5_isaaclab import package_root
 
 
@@ -30,7 +30,7 @@ class scene_config(InteractiveSceneCfg):
             usd_path=os.path.join(package_root, "assets", "table.usd")
         )
     )
-
+    # spawn the object on top of the table
     cube = RigidObjectCfg(
         prim_path="{ENV_REGEX_NS}/Object",
         init_state=RigidObjectCfg.InitialStateCfg(pos=[0.0, 0, 0.64], rot=[1, 0, 0, 0]),

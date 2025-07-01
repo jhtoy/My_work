@@ -3,6 +3,9 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
+# This file is used to play a checkpoint of an RL agent from RSL-RL. It will create a onnx file as well as a pt file. THe modification to the code is to allow to test the performance of grasping.
+
+
 """Script to play a checkpoint if an RL agent from RSL-RL."""
 """Launch Isaac Sim Simulator first."""
 
@@ -27,6 +30,9 @@ parser.add_argument(
     help="Use the pre-trained checkpoint from Nucleus.",
 )
 parser.add_argument("--real-time", action="store_true", default=False, help="Run in real-time, if possible.")
+parser.add_argument(
+    "--episodes_per_env", type=int, default=1, help="Number of episodes to run per environment."
+)
 # append RSL-RL cli arguments
 cli_args.add_rsl_rl_args(parser)
 # append AppLauncher cli args
@@ -38,8 +44,6 @@ if args_cli.video:
 # launch omniverse app
 app_launcher = AppLauncher(args_cli)
 simulation_app = app_launcher.app
-
-"""Rest everything follows."""
 
 import gymnasium as gym
 import os
@@ -118,14 +122,13 @@ def main():
     export_policy_as_jit(policy_nn, ppo.obs_normalizer, path=export_dir, filename="policy.pt")
     export_policy_as_onnx(policy_nn, normalizer=ppo.obs_normalizer, path=export_dir, filename="policy.onnx")
 
-    # prepare logging para múltiples entornos
-    lift_events = []  # list of dicts
-    episode_count = 0
+    # prepare logging across multiple envs
     num_envs = args_cli.num_envs or 1
-
-    # arrays to track each env
+    TARGET_EPISODES = args_cli.episodes_per_env
+    lift_events = []
     step_counts = np.zeros(num_envs, dtype=int)
     threshold_crossed = [False] * num_envs
+    episodes_done = np.zeros(num_envs, dtype=int)
 
     # initial observations
     obs, _ = env.get_observations()
@@ -136,40 +139,33 @@ def main():
 
         with torch.inference_mode():
             actions = policy(obs)
-            obs, rewards, dones, extras = env.step(actions)
+            obs, rewards, dones, _ = env.step(actions)
 
-        # to numpy array
-        if torch.is_tensor(obs):
-            arr = obs.detach().cpu().numpy()
-        else:
-            arr = np.array(obs)
-
-        # increment steps for each env
         step_counts += 1
 
-        # check threshold crossing per env
+        # threshold check
+        arr = obs.detach().cpu().numpy() if torch.is_tensor(obs) else np.array(obs)
         for i in range(num_envs):
-            z_i = float(arr[i][26])
-            if not threshold_crossed[i] and z_i > 0.1:
+            if not threshold_crossed[i] and arr[i][26] > 0.1:
                 t_i = step_counts[i] * dt
-                print(f"Env {i}, Run {episode_count+1}: z reached {z_i:.3f}m at {t_i:.3f}s → good lift")
+                print(f"Env {i}, Episode {episodes_done[i]+1}: z={arr[i][26]:.3f}m at {t_i:.3f}s → good lift")
                 lift_events.append({
-                    "env": i,
-                    "run": episode_count + 1,
-                    "z": z_i,
+                    "env":    i,
+                    "episode":episodes_done[i] + 1,
+                    "z":      float(arr[i][26]),
                     "time_s": t_i,
                 })
                 threshold_crossed[i] = True
 
-        # handle episode terminations
+        # handle done
         for i, done in enumerate(dones):
             if done:
-                episode_count += 1
-                step_counts[i] = 0
+                episodes_done[i]    += 1
+                step_counts[i]       = 0
                 threshold_crossed[i] = False
 
-        # stop after total of 10 episodes
-        if episode_count >= 10:
+        # stop when done
+        if np.all(episodes_done >= TARGET_EPISODES):
             break
 
         # real-time pacing
@@ -184,7 +180,6 @@ def main():
     csv_path = os.path.join(log_dir, "lift_events.csv")
     df.to_csv(csv_path, index=False)
     print(f"\nSaved lift events to {csv_path}")
-
 
 if __name__ == "__main__":
     main()

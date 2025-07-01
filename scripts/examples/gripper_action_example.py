@@ -1,3 +1,6 @@
+# This code is an example on how you can control the gripper in simulation
+
+# To launch from package source:  python scripts/examples/gripper_action_example.py --num_envs=1
 import argparse
 from isaaclab.app import AppLauncher
 
@@ -9,17 +12,15 @@ args_cli = parser.parse_args()
 app_launcher = AppLauncher(args_cli)
 simulation_app = app_launcher.app
 
-import torch
 import time
 import isaaclab.sim as sim_utils
-from isaaclab.scene import InteractiveScene, InteractiveSceneCfg
+from isaaclab.scene import InteractiveScene
 from scenes.scene_01 import scene_config  # import scene with the robot, table, cameras, etc
 from controllers.controller import control_gripper  # import gripper controller
 
+
 def run_simulator(sim, scene):
     sim_dt = sim.get_physics_dt()
-
-
     ur5 = scene["ur5"]
 
     joint_pos = ur5.data.default_joint_pos.clone()
@@ -28,7 +29,7 @@ def run_simulator(sim, scene):
     ur5.reset()
 
     gripper_open = True
-    toggle_interval = 10.0  
+    toggle_interval = 10.0
     last_toggle_time = time.time()
 
     while simulation_app.is_running():
@@ -41,23 +42,23 @@ def run_simulator(sim, scene):
                 print("closing the gripper")
             control_gripper(ur5, open=gripper_open)
             last_toggle_time = current_time
-
-
         ur5.write_data_to_sim()
         sim.step()
         scene.update(sim_dt)
         ur5.update(sim_dt)
 
+
 def main():
     sim_cfg = sim_utils.SimulationCfg(device=args_cli.device)
     sim = sim_utils.SimulationContext(sim_cfg)
-    sim.set_camera_view([3.5, 0.0, 3.2], [0.0, 0.0, 0.5])
+    sim.set_camera_view([3.5, 0.0, 3.2], [0.0, 0.0, 0.5])  # This is the default camera view when simulation starts (where the camera is), (where is pointing at)
 
     scene_cfg = scene_config(num_envs=args_cli.num_envs, env_spacing=3.0)
     scene = InteractiveScene(scene_cfg)
 
     sim.reset()
     run_simulator(sim, scene)
+
 
 if __name__ == "__main__":
     main()

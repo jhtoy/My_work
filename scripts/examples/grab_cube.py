@@ -1,8 +1,13 @@
+
+# This code is an exaple of a rutine on how to control the UR5 robot using the Differential IK controller
+# To launch from package source:  python scripts/examples/grab_cube.py --num_envs=1
+
+# Launch the simulation app with the command line arguments
 import argparse
 from isaaclab.app import AppLauncher
 
 parser = argparse.ArgumentParser(description="UR5 with Differential IK Controller")
-parser.add_argument("--num_envs", type=int, default=1, help="Number of environments")
+parser.add_argument("--num_envs", type=int, default=1, help="Number of environments")  # you can change the number of envrioments that run in parallel
 AppLauncher.add_app_launcher_args(parser)
 args_cli = parser.parse_args()
 
