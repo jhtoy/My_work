@@ -26,7 +26,7 @@ import  os
 # Pre-defined configs
 from isaaclab.markers.config import FRAME_MARKER_CFG  # isort: skip
 from ur5_isaaclab.robots.ur5_cfg import UR5_CFG
-from isaaclab_tasks.manager_based.manipulation.lift import mdp
+from ur5_isaaclab.tasks.manager_based.lift_dynamic import mdp
 from ur5_isaaclab.tasks.manager_based.lift_dynamic.lift_env_cfg import LiftEnvCfg
 from ur5_isaaclab import package_root
 from isaaclab.sim import MultiUsdFileCfg
