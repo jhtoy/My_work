@@ -88,10 +88,10 @@ class UR5CubeLiftEnvCfg(LiftEnvCfg):
             prim_path="{ENV_REGEX_NS}/Object",
             debug_vis=False,
             init_state=RigidObjectCfg.InitialStateCfg(
-                pos=[0.5, 0.0, 0.0],        # posición inicial
-                rot=[0.70711, -0.70711, 0.0, 0.0],    # orientación inicial (cuaternión)  # mug = [0.70711, -0.70711, 0.0, 0.0]
-                lin_vel=[0.0, 0.0, 0.0],     # velocidad inicial en Y
-                ang_vel=[0.0, 0.0, 0.0],     # sin giro
+                pos=[0.5, 0.0, 0.0],                  # initial position of the object, later can be change by the environment
+                rot=[0.70711, -0.70711, 0.0, 0.0],    # change orientation to have the object upright
+                lin_vel=[0.0, 0.0, 0.0],    
+                ang_vel=[0.0, 0.0, 0.0],     
             ),
             spawn=MultiUsdFileCfg(
                 usd_path=usd_paths,
@@ -103,8 +103,8 @@ class UR5CubeLiftEnvCfg(LiftEnvCfg):
                     max_angular_velocity=1000.0,
                     max_linear_velocity=1000.0,
                     max_depenetration_velocity=5.0,
-                    disable_gravity=False,     # sigue afectado por la gravedad
-                    kinematic_enabled=False,   # cuerpo dinámico, no cinemático
+                    disable_gravity=False,
+                    kinematic_enabled=False,
                 ),
             ),
         )
