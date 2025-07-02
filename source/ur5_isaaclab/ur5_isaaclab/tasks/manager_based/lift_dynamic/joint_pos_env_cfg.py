@@ -36,8 +36,8 @@ import isaaclab.sim as sim_utils # for loading multiple USD files
 
 #you can select multiple objects, if you uncomment all of them, one at random will be seleccted at each 
 usd_paths = [
-    f"{ISAAC_NUCLEUS_DIR}/Props/YCB/Axis_Aligned_Physics/005_tomato_soup_can.usd",
-    #f"{ISAAC_NUCLEUS_DIR}/Props/Blocks/DexCube/dex_cube_instanceable.usd",
+    #f"{ISAAC_NUCLEUS_DIR}/Props/YCB/Axis_Aligned_Physics/005_tomato_soup_can.usd",
+    f"{ISAAC_NUCLEUS_DIR}/Props/Blocks/DexCube/dex_cube_instanceable.usd",
     #os.path.join(package_root, "assets", "035_power_drill.usd"),
     #os.path.join(package_root, "assets", "tuna_can.usd"),
     #os.path.join(package_root, "assets", "banana.usd"),
