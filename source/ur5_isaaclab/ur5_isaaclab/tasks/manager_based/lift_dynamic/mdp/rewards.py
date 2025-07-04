@@ -1,8 +1,5 @@
-# Copyright (c) 2022-2025, The Isaac Lab Project Developers.
-# All rights reserved.
-#
-# SPDX-License-Identifier: BSD-3-Clause
-
+# The reward function used are modifications from the original ones that are part from the Isaac Lab repository.
+# You can modify this functions to fit any purposes or just use them to add prints and debug your code.
 from __future__ import annotations
 
 import torch
@@ -39,17 +36,16 @@ def object_ee_distance(
     cube_pos_w = object.data.root_pos_w
     # End-effector position: (num_envs, 3)
     ee_w = ee_frame.data.target_pos_w[..., 0, :]
-    #print("end effector pos", ee_w)
-    #print("cube pos", cube_pos_w)
+    # print("end effector pos", ee_w)
+    # print("cube pos", cube_pos_w)
     # Distance of the end-effector to the object: (num_envs,)
     object_ee_distance = torch.norm(cube_pos_w - ee_w, dim=1)
-    #print("distance", object_ee_distance)
+    # print("distance", object_ee_distance)
 
     reward = 1 - torch.tanh(object_ee_distance / std)
-    #print("reward", reward)
+    # print("reward", reward)
 
     return 1 - torch.tanh(object_ee_distance / std)
-
 
 
 def object_goal_distance(
@@ -74,17 +70,9 @@ def object_goal_distance(
     return (object.data.root_pos_w[:, 2] > minimal_height) * (1 - torch.tanh(distance / std))
 
 
-
-
-
 def action_rate_l2(env: ManagerBasedRLEnv) -> torch.Tensor:
     """Penalize the rate of change of the actions using L2 squared kernel."""
     return torch.sum(torch.square(env.action_manager.action - env.action_manager.prev_action), dim=1)
-
-
-
-
-
 
 
 def joint_vel_l2(env: ManagerBasedRLEnv, asset_cfg: SceneEntityCfg = SceneEntityCfg("robot")) -> torch.Tensor:

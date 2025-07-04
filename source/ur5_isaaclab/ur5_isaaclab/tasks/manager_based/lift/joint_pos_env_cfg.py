@@ -1,8 +1,3 @@
-# Copyright (c) 2022-2025, The Isaac Lab Project Developers.
-# All rights reserved.
-#
-# SPDX-License-Identifier: BSD-3-Clause
-
 import math
 import os
 from isaaclab.assets import RigidObjectCfg, DeformableObjectCfg
@@ -74,7 +69,7 @@ class UR5CubeLiftEnvCfg(LiftEnvCfg):
             prim_path="{ENV_REGEX_NS}/Object",
             debug_vis=False,
             init_state=RigidObjectCfg.InitialStateCfg(
-                pos=[0.5, 0, 0.02]   #initial position of the object
+                pos=[0.5, 0, 0.02]   # initial position of the object
             ),
             spawn=UsdFileCfg(
                 usd_path=f"{ISAAC_NUCLEUS_DIR}/Props/Blocks/DexCube/dex_cube_instanceable.usd",

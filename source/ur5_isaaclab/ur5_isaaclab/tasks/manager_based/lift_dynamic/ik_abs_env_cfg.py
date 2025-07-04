@@ -51,4 +51,3 @@ class UR5CubeLiftEnvCfg_PLAY(UR5CubeLiftEnvCfg):
         self.scene.num_envs = 50
         self.scene.env_spacing = 2.5
         self.observations.policy.enable_corruption = False
-

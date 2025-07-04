@@ -1,3 +1,8 @@
+
+# This trainingscript is made for training with linear movement objects.
+# To train: python scripts/rsl_rl/train.py --task=Isaac-Lift-Cube-UR5-Moving-v0 --headless
+# To test: python scripts/rsl_rl/play.py --task=Isaac-Lift-Cube-UR5-Moving-v0 --num_envs=1
+
 from dataclasses import MISSING
 import os
 
@@ -45,7 +50,7 @@ class ObjectTableSceneCfg(InteractiveSceneCfg):
 @configclass
 class CommandsCfg:
     """Command terms for the MDP."""
-
+    # The MDP will generate commands for the object pose.
     object_pose = mdp.UniformPoseCommandCfg(
         asset_name="robot",
         body_name=MISSING,  # will be set by agent env cfg
@@ -93,7 +98,7 @@ class EventCfg:
     """Configuration for events."""
 
     reset_all = EventTerm(func=mdp.reset_scene_to_default, mode="reset")
-
+    # Reset the object position within a specified range.
     reset_object_position = EventTerm(
         func=mdp.reset_root_state_uniform,
         mode="reset",
@@ -103,7 +108,7 @@ class EventCfg:
             "asset_cfg": SceneEntityCfg("object", body_names="Object"),
         },
     )
-
+    # Declare the object linear velocity range
     move_object = EventTerm(
         func=mdp.continuous_move,
         mode="interval",
@@ -114,7 +119,6 @@ class EventCfg:
             "threshold_steps": 40,
         },
     )
-
 
 
 @configclass

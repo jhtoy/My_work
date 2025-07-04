@@ -1,10 +1,9 @@
-# Copyright (c) 2022-2025, The Isaac Lab Project Developers.
-# All rights reserved.
-#
-# SPDX-License-Identifier: BSD-3-Clause
+
+
+# TO run training: python scripts/rsl_rl/train.py --task=Isaac-Reach-UR5-v0 --headless
+# TO play the train policy: python scripts/rsl_rl/play.py --task=Isaac-Reach-UR5-v0 --numm_envs=1
 
 from dataclasses import MISSING
-import os
 import isaaclab.sim as sim_utils
 from isaaclab.assets import ArticulationCfg, AssetBaseCfg
 from isaaclab.envs import ManagerBasedRLEnvCfg
@@ -24,11 +23,6 @@ from isaaclab.sensors import CameraCfg
 from isaaclab_tasks.manager_based.manipulation.reach import mdp
 
 
-##
-# Scene definition
-##
-
-
 @configclass
 class ReachSceneCfg(InteractiveSceneCfg):
     """Configuration for the scene with a robotic arm."""
@@ -40,35 +34,8 @@ class ReachSceneCfg(InteractiveSceneCfg):
         init_state=AssetBaseCfg.InitialStateCfg(pos=(0.0, 0.0, 0.0)),
     )
 
-    """table = AssetBaseCfg(
-        prim_path="{ENV_REGEX_NS}/Table",
-        spawn=sim_utils.UsdFileCfg(
-            usd_path=os.path.join(BASE_DIR, "assets", "table.usd"),
-            rigid_props=sim_utils.RigidBodyPropertiesCfg(
-                rigid_body_enabled=False,  
-                enable_gyroscopic_forces=False,
-                max_linear_velocity=0.0, 
-                max_angular_velocity=0.0, 
-                disable_gravity=True,  
-                kinematic_enabled=True,  
-            ),
-        ),
-    )"""
-
     # robots
     robot: ArticulationCfg = MISSING
-    
-    """camera = CameraCfg(
-        prim_path="{ENV_REGEX_NS}/robot/wrist_3_link/camera",
-        update_period=0.1,
-        height=480,
-        width=640,
-        data_types=["rgb", "distance_to_image_plane"],
-        spawn=sim_utils.PinholeCameraCfg(
-            focal_length=2.0, focus_distance=0.9, horizontal_aperture=4.96, clipping_range=(0.1, 1.0e5)
-        ),
-        offset=CameraCfg.OffsetCfg(pos=(0.0, 0.0, 0.1), rot=(-0.7, 0.7, 0.0, 0.0), convention="ros"),
-    )"""
 
     # lights
     light = AssetBaseCfg(
@@ -163,7 +130,7 @@ class RewardsCfg:
     )
     end_effector_orientation_tracking = RewTerm(
         func=mdp.orientation_command_error,
-        weight=-0.1, #0.0
+        weight=-0.1, # 0.0
         params={"asset_cfg": SceneEntityCfg("robot", body_names=MISSING), "command_name": "ee_pose"},
     )
 

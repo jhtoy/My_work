@@ -1,20 +1,13 @@
-# Copyright (c) 2022-2025, The Isaac Lab Project Developers.
-# All rights reserved.
-#
-# SPDX-License-Identifier: BSD-3-Clause
-
 import math
-import os
 from isaaclab.utils import configclass
-
 import ur5_isaaclab.tasks.manager_based.reach.mdp as mdp
 from ur5_isaaclab.tasks.manager_based.reach.reach_env_cfg_ur5 import ReachEnvCfg
-
-
 from ur5_isaaclab.robots.ur5_cfg import UR5_CFG
+
 
 @configclass
 class UR5ReachEnvCfg(ReachEnvCfg):
+
     def __post_init__(self):
         # post init of parent
         super().__post_init__()
@@ -27,10 +20,12 @@ class UR5ReachEnvCfg(ReachEnvCfg):
         self.rewards.end_effector_position_tracking.params["asset_cfg"].body_names = ["gripper_link"]
         self.rewards.end_effector_position_tracking_fine_grained.params["asset_cfg"].body_names = ["gripper_link"]
         self.rewards.end_effector_orientation_tracking.params["asset_cfg"].body_names = ["gripper_link"]
+
         # override actions
         self.actions.arm_action = mdp.JointPositionActionCfg(
             asset_name="robot", joint_names=["shoulder_pan_joint", "shoulder_lift_joint", "elbow_joint", "wrist_1_joint", "wrist_2_joint", "wrist_3_joint"], scale=0.1, use_default_offset=True
         )
+
         # override command generator body
         # end-effector is along x-direction
         self.commands.ee_pose.body_name = "gripper_link"

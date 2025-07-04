@@ -1,8 +1,3 @@
-# Copyright (c) 2022-2025, The Isaac Lab Project Developers.
-# All rights reserved.
-#
-# SPDX-License-Identifier: BSD-3-Clause
-
 from isaaclab.controllers.differential_ik_cfg import DifferentialIKControllerCfg
 from isaaclab.envs.mdp.actions.actions_cfg import DifferentialInverseKinematicsActionCfg
 from isaaclab.utils import configclass
@@ -21,7 +16,6 @@ class UR5CubeLiftEnvCfg(joint_pos_env_cfg.UR5CubeLiftEnvCfg):
         super().__post_init__()
 
         # Set UR5 as robot
-        # We switch here to a stiffer PD controller for IK tracking to be better.
         self.scene.robot = UR5_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")
 
         # Set actions for the specific robot type (UR5) using IK
@@ -35,12 +29,12 @@ class UR5CubeLiftEnvCfg(joint_pos_env_cfg.UR5CubeLiftEnvCfg):
                 "wrist_2_joint",
                 "wrist_3_joint",
             ],
-            body_name="gripper_link", #wrist_3_link
+            body_name="gripper_link",
             controller=DifferentialIKControllerCfg(
                 command_type="pose",
                 use_relative_mode=False,
                 ik_method="dls"),
-            body_offset=DifferentialInverseKinematicsActionCfg.OffsetCfg(pos=[0.0, 0.0, 0.0],)) #pos=[0.0, 0.207, 0.0]
+            body_offset=DifferentialInverseKinematicsActionCfg.OffsetCfg(pos=[0.0, 0.0, 0.0],))
 
 
 @configclass

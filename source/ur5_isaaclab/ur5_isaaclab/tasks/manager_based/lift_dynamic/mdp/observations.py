@@ -1,8 +1,4 @@
-# Copyright (c) 2022-2025, The Isaac Lab Project Developers.
-# All rights reserved.
-#
-# SPDX-License-Identifier: BSD-3-Clause
-
+# Observations for the lift task with a moving object.
 from __future__ import annotations
 import isaaclab.sim as sim_utils
 
@@ -32,21 +28,16 @@ def object_position_in_robot_root_frame(
     return object_pos_b
 
 
-
-import math
-
 def continuous_move(env, valid_env_ids, *, asset_cfg, speed=None, speed_range=None, threshold_steps=40):
     # lazy init
     if not hasattr(env, "_move_counter"):
         env._move_counter = torch.zeros(env.num_envs, dtype=torch.int32, device=env.device)
-        
         if speed_range is not None:
             low, high = speed_range
             speeds = torch.empty(env.num_envs, device=env.device).uniform_(low, high)
             env._move_speed = speeds
         else:
             env._move_speed = torch.full((env.num_envs,), speed, device=env.device)
-
         env._move_thresh = threshold_steps
 
     idx = valid_env_ids
@@ -68,4 +59,3 @@ def continuous_move(env, valid_env_ids, *, asset_cfg, speed=None, speed_range=No
         # Invert speed for flipped environments
         env._move_speed[flip] = -env._move_speed[flip]
         env._move_counter[flip] = 0
-

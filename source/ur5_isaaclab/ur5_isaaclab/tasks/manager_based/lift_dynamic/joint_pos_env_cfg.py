@@ -1,8 +1,3 @@
-# Copyright (c) 2022-2025, The Isaac Lab Project Developers.
-# All rights reserved.
-#
-# SPDX-License-Identifier: BSD-3-Clause
-
 import math
 from isaaclab.assets import RigidObjectCfg
 from isaaclab.sensors import FrameTransformerCfg
@@ -33,16 +28,15 @@ from isaaclab.sim import MultiUsdFileCfg
 import isaaclab.sim as sim_utils # for loading multiple USD files
 
 
-
-#you can select multiple objects, if you uncomment all of them, one at random will be seleccted at each 
+# you can select multiple objects, if you uncomment all of them, one at random will be seleccted at each
 usd_paths = [
-    #f"{ISAAC_NUCLEUS_DIR}/Props/YCB/Axis_Aligned_Physics/005_tomato_soup_can.usd",
+    # f"{ISAAC_NUCLEUS_DIR}/Props/YCB/Axis_Aligned_Physics/005_tomato_soup_can.usd",
     f"{ISAAC_NUCLEUS_DIR}/Props/Blocks/DexCube/dex_cube_instanceable.usd",
-    #os.path.join(package_root, "assets", "035_power_drill.usd"),
-    #os.path.join(package_root, "assets", "tuna_can.usd"),
-    #os.path.join(package_root, "assets", "banana.usd"),
-    #os.path.join(package_root, "assets", "mug.usd"),
-    #os.path.join(package_root, "assets", "marker.usd"),
+    # os.path.join(package_root, "assets", "035_power_drill.usd"),
+    # os.path.join(package_root, "assets", "tuna_can.usd"),
+    # os.path.join(package_root, "assets", "banana.usd"),
+    # os.path.join(package_root, "assets", "mug.usd"),
+    # os.path.join(package_root, "assets", "marker.usd"),
 ]
 
 
@@ -142,7 +136,7 @@ class UR5CubeLiftEnvCfg(LiftEnvCfg):
         )
 
         world_marker_cfg = FRAME_MARKER_CFG.copy()
-        world_marker_cfg.markers["frame"].scale = (0.2, 0.2, 0.2)  
+        world_marker_cfg.markers["frame"].scale = (0.2, 0.2, 0.2)
         world_marker_cfg.prim_path = "/Visuals/WorldMarker"
         self.scene.world_frame = FrameTransformerCfg(
             prim_path="{ENV_REGEX_NS}/Robot/world",
@@ -156,7 +150,6 @@ class UR5CubeLiftEnvCfg(LiftEnvCfg):
                 ),
             ],
         )
-
 
 
 @configclass
