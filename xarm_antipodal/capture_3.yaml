@@ -1,0 +1,21 @@
+grasp_result:
+  gripper_location:
+  - 0.1696229147650759
+  - 0.4786131356125784
+  - -0.018351954109257187
+  gripper_orientation:
+    w: 0.515688336279088
+    xyz:
+    - -0.4712477527614736
+    - -0.47124775276147357
+    - 0.5384390874186498
+  gripper_path: /World/Grippers/xarm_gripper
+  joint_states:
+    joints/drive_joint: 27.4943904876709
+    joints/left_finger_joint: 29.43072509765625
+    joints/left_inner_knuckle_joint: 26.765228271484375
+    joints/right_finger_joint: 29.317319869995117
+    joints/right_inner_knuckle_joint: 26.765607833862305
+    joints/right_outer_knuckle_joint: 21.780715942382812
+    root_joint: 0.0
+  object_path: /World/Objects/_05_tomato_soup_can

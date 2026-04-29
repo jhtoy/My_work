@@ -133,29 +133,38 @@ def main():
     # initial observations
     obs, _ = env.get_observations()
     dt = env.unwrapped.step_dt
-
+    scale = torch.tensor([0.3, 0.3, 0.4, 0.6, 0.6, 0.6, 0.6], device=agent_cfg.device)
     while simulation_app.is_running():
         start_time = time.time()
 
         with torch.inference_mode():
             actions = policy(obs)
+            print(f"actions是{actions}")
+            # print(f"状态obs是{obs}")
+            # policy_jit = torch.jit.load("/workspace/lib/ur5_isaaclab/logs/rsl_rl/camera_reach/2025-10-31_05-45-12/exported/policy.pt")  # 导出的JIT版.pt
+            # policy_jit.eval()  # 切换到推理模式
+            # policy_jit.to(obs.device)  
+            # action_test = policy_jit(obs) 
+            # print(f"测试动作是{action_test}")
+            # action_use = actions*scale
+            # print(f"使用动作是{action_use}")
             obs, rewards, dones, _ = env.step(actions)
 
         step_counts += 1
 
-        # threshold check
-        arr = obs.detach().cpu().numpy() if torch.is_tensor(obs) else np.array(obs)
-        for i in range(num_envs):
-            if not threshold_crossed[i] and arr[i][26] > 0.1:
-                t_i = step_counts[i] * dt
-                print(f"Env {i}, Episode {episodes_done[i]+1}: z={arr[i][26]:.3f}m at {t_i:.3f}s → good lift")
-                lift_events.append({
-                    "env":    i,
-                    "episode":episodes_done[i] + 1,
-                    "z":      float(arr[i][26]),
-                    "time_s": t_i,
-                })
-                threshold_crossed[i] = True
+        # # threshold check
+        # arr = obs.detach().cpu().numpy() if torch.is_tensor(obs) else np.array(obs)
+        # for i in range(num_envs):
+        #     if not threshold_crossed[i] and arr[i][26] > 0.1:
+        #         t_i = step_counts[i] * dt
+        #         print(f"Env {i}, Episode {episodes_done[i]+1}: z={arr[i][26]:.3f}m at {t_i:.3f}s → good lift")
+        #         lift_events.append({
+        #             "env":    i,
+        #             "episode":episodes_done[i] + 1,
+        #             "z":      float(arr[i][26]),
+        #             "time_s": t_i,
+        #         })
+        #         threshold_crossed[i] = True
 
         # handle done
         for i, done in enumerate(dones):

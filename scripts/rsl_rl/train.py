@@ -28,6 +28,8 @@ parser.add_argument("--max_iterations", type=int, default=None, help="RL Policy 
 parser.add_argument(
     "--distributed", action="store_true", default=False, help="Run training with multiple GPUs or nodes."
 )
+# parser.add_argument("--load_run", type=str, default=None, help="Run training with multiple GPUs or nodes.")
+# parser.add_argument("--load_checkpoint", type=str, default=None, help="Run training with multiple GPUs or nodes.")
 
 
 # append RSL-RL cli arguments
@@ -46,6 +48,93 @@ sys.argv = [sys.argv[0]] + hydra_args
 # launch omniverse app
 app_launcher = AppLauncher(args_cli)
 simulation_app = app_launcher.app
+import torch
+# print(f"000 PyTorch CUDA版本: {torch.version.cuda}")
+
+# 【【【【【【【【【【【【【【【【】】】】】】】】】】】】】】】】】】】】】】
+#测试段落：
+
+import isaaclab.sim as sim_utils
+
+# 导入各种Isaac Lab模块
+from isaaclab.assets import Articulation, AssetBaseCfg
+from isaaclab.controllers import OperationalSpaceController, OperationalSpaceControllerCfg
+from isaaclab.markers import VisualizationMarkers
+from isaaclab.markers.config import FRAME_MARKER_CFG
+from isaaclab.scene import InteractiveScene, InteractiveSceneCfg
+from isaaclab.sensors import ContactSensorCfg
+from isaaclab.utils import configclass
+from isaaclab.utils.math import (
+    combine_frame_transforms,
+    matrix_from_quat,
+    quat_inv,
+    quat_rotate_inverse,
+    subtract_frame_transforms,
+)
+
+
+import omni.kit
+print("Omniverse Kit 导入成功")
+# 尝试导入 core，并打印其文件路径，确认来源
+# from isaacsim.core.api.objects import ArticulationKinematicsSolver
+# from isaacsim import SimulationApp
+# simulation_app = SimulationApp({"headless": True})
+from isaacsim.core.api import World
+from isaacsim.core.api.objects import cuboid
+from isaacsim.core.api.robots import Robot
+from isaacsim.core.utils.prims import create_prim
+print("core 导入成功")
+
+
+# from isaacsim.robot_motion.motion_generation.articulation_motion_policy import ArticulationMotionPolicy
+
+
+
+
+# import isaacsim.robot_motion.motion_generation as mg
+# print("motion_generation 导入成功")
+# from isaacsim.robot_motion.motion_generation.articulation_kinematics_solver  import ArticulationKinematicsSolver
+# # from omni.isaac.motion_generation.articulation_kinematics_solver import ArticulationKinematicsSolver
+# from isaacsim.robot_motion.motion_generation.lula.kinematics import LulaKinematicsSolver
+print("ArticulationKinematicsSolver LulaKinematicsSolver 导入成功")
+# import omni.isaac.core
+
+# 【【【【【【【【【【【【【【【【】】】】】】】】】】】】】】】】】】】】】】
+# from omni.isaac.core import World
+# from omni.isaac.motion_generation.articulation_kinematics_solver import ArticulationKinematicsSolver
+# from omni.isaac.motion_generation.lula.kinematics import LulaKinematicsSolver
+# print(f"成功import")
+# print(f"成功import")
+# print(f"成功import")
+# print(f"成功import")
+# print(f"成功import")
+
+# print(f"成功import")
+# print(f"成功import")
+
+
+# Torch 版本确认：
+import sys
+import os
+
+# 在导入任何其他模块之前，强制设置正确的Python路径
+correct_paths = [
+    "/workspace/isaaclab/_isaac_sim/kit/python/lib/python3.10/site-packages",
+    # 添加其他包含正确torch的路径
+]
+
+for path in correct_paths:
+    if path not in sys.path:
+        sys.path.insert(0, path)
+
+# # 现在导入torch并验证
+# import torch
+print("=== 强制环境验证 ===")
+print(f"Python路径: {sys.executable}")
+print(f"PyTorch版本: {torch.__version__}")
+print(f"PyTorch CUDA版本: {torch.version.cuda}")
+print(f"PyTorch文件路径: {torch.__file__}")
+
 
 """Check for minimum supported RSL-RL version."""
 

@@ -1,0 +1,226 @@
+import math
+import os
+import sys
+from isaaclab.utils import configclass
+import ur5_isaaclab.tasks.manager_based.grasp6.mdp as mdp
+from ur5_isaaclab.tasks.manager_based.grasp6.reach_env_cfg_ur5 import GraspEnv6Cfg
+# from ur5_isaaclab.robots.DGX_grasp import Grasp_HAND_CFG
+from ur5_isaaclab.robots.big_three import Grasp_HAND_CFG
+# from ur5_isaaclab.robots.grasp_hand import Grasp_HAND_CFG
+
+from ur5_isaaclab.robots.ur5_cfg import UR5_CFG
+from ur5_isaaclab.robots.my_robot import MY_ROBOT
+from isaaclab.sensors import CameraCfg, RayCasterCameraCfg, TiledCameraCfg
+from isaaclab.assets import RigidObjectCfg, RigidObjectCollectionCfg
+from isaaclab.sim.spawners.from_files.from_files_cfg import UsdFileCfg
+from isaaclab.sim.schemas.schemas_cfg import RigidBodyPropertiesCfg
+# from isaaclab.utils.assets import ISAAC_NUCLEUS_DIR
+import isaaclab.sim as sim_utils
+from isaaclab.sensors import Camera, CameraCfg
+
+# ISAACLAB_PATH = os.getenv("ISAACLAB_PATH", os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
+# ISAAC_NUCLEUS_DIR = 
+
+@configclass
+class UR5GraspEnv6Cfg(GraspEnv6Cfg):
+
+    def __post_init__(self):
+        # post init of parent
+        super().__post_init__()
+
+        # switch robot to UR5
+        
+
+
+        # override actions
+        self.actions.grasp_action = mdp.GraspActionCfg(asset_name="object")
+
+
+
+        # self.scene.object = RigidObjectCfg(
+        #     prim_path="{ENV_REGEX_NS}/Object",  # 物体在USD中的路径，带环境命名空间（并行环境中每个环境的物体路径唯一）
+        #     debug_vis=False,  # 关闭调试可视化（如碰撞框等）
+        #     init_state=RigidObjectCfg.InitialStateCfg(
+        #         pos=[0.3, 0.1, 0.2]   # 物体初始位置[x,y,z]，这里设置在桌子上方（0.02高度）
+        #     ),
+        #     spawn=sim_utils.CuboidCfg(  # 生成配置，使用USD文件加载物体模型
+        #         size=(0.2, 0.1, 0.3),  # 模型缩放比例（x,y,z方向均缩放为0.6倍）
+        #         semantic_tags=[("class", "Object")],
+        #         rigid_props=RigidBodyPropertiesCfg(  # 刚体物理属性配置
+        #             solver_position_iteration_count=16,  # 位置求解器迭代次数（影响物理精度，越高越精确但计算量大）
+        #             solver_velocity_iteration_count=1,  # 速度求解器迭代次数
+        #             max_angular_velocity=0,  # 最大角速度限制
+        #             max_linear_velocity=10,  # 最大线速度限制
+        #             max_depenetration_velocity=1.0,  # 最大分离速度（避免穿透时的剧烈运动）
+        #             disable_gravity=False,  # 不关闭重力（物体受重力影响）
+        #         ),
+        #         physics_material=sim_utils.RigidBodyMaterialCfg(
+        #             static_friction=4,   # 静摩擦系数，抓取任务需要高值
+        #             dynamic_friction=3.5,  # 动摩擦系数
+        #             restitution=0.1        # 恢复系数（弹性），设低些防止弹跳
+        #             ),
+        #         mass_props=sim_utils.MassPropertiesCfg(mass=0.5),
+        #         collision_props=sim_utils.CollisionPropertiesCfg(
+        #             collision_enabled=True,
+        #             contact_offset=0.005,
+        #             ),
+        #         visual_material=sim_utils.PreviewSurfaceCfg(
+        #             diffuse_color=(0.3,0.8,0.9),  # 随意给个颜色
+        #         ),
+        #     ),
+        # )
+
+
+        self.scene.object = RigidObjectCfg(
+            prim_path="/World/envs/env_.*/Object",
+            spawn=sim_utils.MultiAssetSpawnerCfg(
+                assets_cfg=[
+                    sim_utils.CylinderCfg(
+                        radius=0.08,
+                        height=0.3,
+                        axis="X",
+                        visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.0, 0.0, 1.0), metallic=0.2),
+                        physics_material=sim_utils.RigidBodyMaterialCfg(
+                            static_friction=4,   # 静摩擦系数，抓取任务需要高值
+                            dynamic_friction=3.5,  # 动摩擦系数
+                            restitution=0.1        # 恢复系数（弹性），设低些防止弹跳
+                            ),
+                    ),                    
+
+                    sim_utils.CuboidCfg(
+                        size=(0.2, 0.07, 0.3),
+                        visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(1.0, 0.0, 0.0), metallic=0.2),
+                        physics_material=sim_utils.RigidBodyMaterialCfg(
+                            static_friction=4,   # 静摩擦系数，抓取任务需要高值
+                            dynamic_friction=3.5,  # 动摩擦系数
+                            restitution=0.1        # 恢复系数（弹性），设低些防止弹跳
+                            ),
+                    ),
+                    
+
+
+
+                ],
+                semantic_tags=[("class", "Object")],
+                random_choice=True,
+                rigid_props=RigidBodyPropertiesCfg(  # 刚体物理属性配置
+                    solver_position_iteration_count=16,  # 位置求解器迭代次数（影响物理精度，越高越精确但计算量大）
+                    solver_velocity_iteration_count=1,  # 速度求解器迭代次数
+                    max_angular_velocity=0,  # 最大角速度限制
+                    max_linear_velocity=10,  # 最大线速度限制
+                    max_depenetration_velocity=10.0,  # 最大分离速度（避免穿透时的剧烈运动）
+                    disable_gravity=False,  # 不关闭重力（物体受重力影响）
+                ),
+                mass_props=sim_utils.MassPropertiesCfg(mass=0.5),
+                collision_props=sim_utils.CollisionPropertiesCfg(
+                    collision_enabled=True,
+                    contact_offset=0.005,
+                    ),
+            ),
+            init_state=RigidObjectCfg.InitialStateCfg(pos=(0.3, 0.1, 0.2)),
+        )  
+
+
+
+    
+        self.scene.robot = Grasp_HAND_CFG.replace(prim_path="{ENV_REGEX_NS}/Dofbot")
+        
+
+        
+        
+        # self.scene.camera = CameraCfg(
+        #     prim_path="{ENV_REGEX_NS}/camera_sensor",
+        #     update_period=0.033,
+        #     height=480,
+        #     width=640,
+        #     data_types=["rgb","distance_to_image_plane","instance_segmentation_fast"],
+        #     # 是否对语义分割图进行颜色化（便于可视化，不同类别显示不同颜色）
+        #     colorize_semantic_segmentation=True,
+        #     # 是否对实例ID分割图进行颜色化（便于区分不同实例）
+        #     colorize_instance_id_segmentation=True,
+        #     # 是否对实例分割图进行颜色化（便于可视化实例边界）
+        #     colorize_instance_segmentation=True,
+        #     spawn=sim_utils.PinholeCameraCfg(
+        #         focal_length=24.0,
+        #         clipping_range=(0.1, 1000.0),
+        #     ),
+        #     offset=CameraCfg.OffsetCfg(
+        #         pos=(0.05, 1.0, 2.0),  # 相对平台无偏移
+        #         # rot=(0.7071, 0.7071, 0.0, 0.0),  # w,x,y,z
+        #         rot=( 0.0000,  0.0000, -0.9659,  0.2588),        # 相机相对于平台的旋转，为了朝向物体
+        #         convention="ros",
+        #     ),
+        # )
+        
+
+        self.scene.camera = TiledCameraCfg(
+            prim_path="{ENV_REGEX_NS}/camera_sensor",
+            update_period=0.033,
+            height=480,
+            width=640,
+            data_types=["rgb","distance_to_image_plane","instance_segmentation_fast"],
+            colorize_semantic_segmentation=True,
+            # 是否对实例ID分割图进行颜色化（便于区分不同实例）
+            colorize_instance_id_segmentation=True,
+            # 是否对实例分割图进行颜色化（便于可视化实例边界）
+            colorize_instance_segmentation=True,
+            spawn=sim_utils.PinholeCameraCfg(
+                focal_length=24.0,
+                clipping_range=(0.1, 1000.0),
+            ),
+            offset=TiledCameraCfg.OffsetCfg(pos=(0.05, 1.0, 2.0), rot=(0.0000,  0.0000, -0.9659,  0.2588), convention="ros"),
+        )       
+ 
+ 
+ 
+        # positions = [(-1, -1, 0.1), (-1, -1, 0.1), (-1, -1, 0.1),(-1, -1, 0.1), (-1, -1, 0.1),
+        #             (-1, -1, 0.1), (-1, -1, 0.1)]
+        # sizes     = [(0.1, 0.1, 0.1), (0.1, 0.1, 0.1), (0.1, 0.1, 0.1), (0.1, 0.1, 0.1), (0.1, 0.1, 0.1), (0.1, 0.1, 0.1),
+        #             (0.1, 0.1, 0.1)]
+        # self.scene.miss_objects = RigidObjectCollectionCfg(
+        #     rigid_objects={
+        #         f"object_{i+1}": RigidObjectCfg(
+        #             prim_path=f"{{ENV_REGEX_NS}}/missobject_{i+1}",
+        #             init_state=RigidObjectCfg.InitialStateCfg(pos=pos),
+        #             spawn=sim_utils.CuboidCfg(
+        #                 size=ss,
+        #                 semantic_tags=[("class", f"miss_obj_{i+1}")],
+        #                 rigid_props=RigidBodyPropertiesCfg(
+        #                     solver_position_iteration_count=16,
+        #                     solver_velocity_iteration_count=1,
+        #                     max_angular_velocity=0,
+        #                     max_linear_velocity=0,
+        #                     max_depenetration_velocity=5.0,
+        #                     disable_gravity=False,
+        #                 ),
+        #                 mass_props=sim_utils.MassPropertiesCfg(mass=0.5),
+        #                 collision_props=sim_utils.CollisionPropertiesCfg(),
+        #                 visual_material=sim_utils.PreviewSurfaceCfg(
+        #                     diffuse_color=(0.8, 0.4, 0.2),
+        #                 ),
+        #             ),
+        #         )
+        #         for i, (pos, ss) in enumerate(zip(positions, sizes))   # 一一对应
+        #     }
+        # )      
+       
+       
+            
+        
+from isaaclab.sensors import Camera, CameraCfg
+import isaaclab.sim as sim_utils
+@configclass
+class UR5GraspEnv6Cfg_PLAY(UR5GraspEnv6Cfg):
+    def __post_init__(self):
+        # post init of parent
+        super().__post_init__()
+        # make a smaller scene for play
+        self.scene.num_envs = 2
+        self.scene.env_spacing = 4
+
+
+        # disable randomization for play
+        self.observations.policy.enable_corruption = False
+        self.episode_length_s = 4
+     
+     

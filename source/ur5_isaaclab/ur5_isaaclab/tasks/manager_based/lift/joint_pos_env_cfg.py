@@ -18,7 +18,7 @@ from isaaclab.managers import (
 from isaaclab.scene import InteractiveSceneCfg
 from isaaclab.utils import configclass
 from isaaclab.utils.assets import ISAAC_NUCLEUS_DIR
-
+import isaaclab.sim as sim_utils
 # Pre-defined configs
 from isaaclab.markers.config import FRAME_MARKER_CFG  # isort: skip
 from ur5_isaaclab.robots.ur5_cfg import UR5_CFG
@@ -65,22 +65,47 @@ class UR5CubeLiftEnvCfg(LiftEnvCfg):
 
         self.commands.object_pose.body_name = "gripper_link" 
 
+        # self.scene.object = RigidObjectCfg(
+        #     prim_path="{ENV_REGEX_NS}/Object",
+        #     debug_vis=False,
+        #     init_state=RigidObjectCfg.InitialStateCfg(
+        #         pos=[0.5, 0, 0.02]   # initial position of the object
+        #     ),
+        #     spawn=UsdFileCfg(
+        #         usd_path=f"{ISAAC_NUCLEUS_DIR}/Props/Blocks/DexCube/dex_cube_instanceable.usd",
+        #         scale=(0.5, 0.5, 0.5),
+        #         rigid_props=RigidBodyPropertiesCfg(
+        #             solver_position_iteration_count=16,
+        #             solver_velocity_iteration_count=1,
+        #             max_angular_velocity=0,
+        #             max_linear_velocity=0,
+        #             max_depenetration_velocity=5.0,
+        #             disable_gravity=False,
+        #         ),
+        #     ),
+        # )
+
+
         self.scene.object = RigidObjectCfg(
-            prim_path="{ENV_REGEX_NS}/Object",
-            debug_vis=False,
+            prim_path="{ENV_REGEX_NS}/Object",  # 物体在USD中的路径，带环境命名空间（并行环境中每个环境的物体路径唯一）
+            debug_vis=False,  # 关闭调试可视化（如碰撞框等）
             init_state=RigidObjectCfg.InitialStateCfg(
-                pos=[0.5, 0, 0.02]   # initial position of the object
+                pos=[0.5, 0, 0.02]   # 物体初始位置[x,y,z]，这里设置在桌子上方（0.02高度）
             ),
-            spawn=UsdFileCfg(
-                usd_path=f"{ISAAC_NUCLEUS_DIR}/Props/Blocks/DexCube/dex_cube_instanceable.usd",
-                scale=(0.6, 0.6, 0.6),
-                rigid_props=RigidBodyPropertiesCfg(
-                    solver_position_iteration_count=16,
-                    solver_velocity_iteration_count=1,
-                    max_angular_velocity=1000.0,
-                    max_linear_velocity=1000.0,
-                    max_depenetration_velocity=5.0,
-                    disable_gravity=False,
+            spawn=sim_utils.CuboidCfg(  # 生成配置，使用USD文件加载物体模型
+                size=(0.04, 0.04, 0.04),  # 模型缩放比例（x,y,z方向均缩放为0.6倍）
+                rigid_props=RigidBodyPropertiesCfg(  # 刚体物理属性配置
+                    solver_position_iteration_count=16,  # 位置求解器迭代次数（影响物理精度，越高越精确但计算量大）
+                    solver_velocity_iteration_count=1,  # 速度求解器迭代次数
+                    max_angular_velocity=0,  # 最大角速度限制
+                    max_linear_velocity=0.0,  # 最大线速度限制
+                    max_depenetration_velocity=5.0,  # 最大分离速度（避免穿透时的剧烈运动）
+                    disable_gravity=False,  # 不关闭重力（物体受重力影响）
+                ),
+                mass_props=sim_utils.MassPropertiesCfg(mass=0.5),
+                collision_props=sim_utils.CollisionPropertiesCfg(),
+                visual_material=sim_utils.PreviewSurfaceCfg(
+                    diffuse_color=(0.3,0.8,0.9),  # 随意给个颜色
                 ),
             ),
         )
@@ -139,7 +164,8 @@ class UR5CubeLiftEnvCfg(LiftEnvCfg):
 class UR5CubeLiftEnvCfg_PLAY(UR5CubeLiftEnvCfg):
     def __post_init__(self):
         super().__post_init__()
-        self.scene.num_envs = 50
+        self.scene.num_envs = 1
         self.scene.env_spacing = 2.5
         self.observations.policy.enable_corruption = False
+        self.episode_length_s = 60
 
